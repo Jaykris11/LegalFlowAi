@@ -318,7 +318,7 @@ export async function persistUpdateSettings(patch: Partial<OrganizationSettings>
 
 // ------------------------------------------------------------ public lead capture
 
-export async function capturePublicLead(input: InquiryInput): Promise<{ ok: boolean }> {
+export async function capturePublicLead(input: InquiryInput): Promise<{ ok: boolean; reference?: string }> {
   const admin = createAdminSupabase();
   const { data: org } = await admin
     .from("organizations")
@@ -342,7 +342,7 @@ export async function capturePublicLead(input: InquiryInput): Promise<{ ok: bool
       status: "new",
       source: input.source ?? "website",
     })
-    .select("id")
+    .select("id,reference")
     .single();
   if (data) {
     await admin.from("inquiry_history").insert({
@@ -351,6 +351,7 @@ export async function capturePublicLead(input: InquiryInput): Promise<{ ok: bool
       status: "new",
       changed_by: "Website",
     });
+    return { ok: true, reference: data.reference };
   }
-  return { ok: true };
+  return { ok: false };
 }

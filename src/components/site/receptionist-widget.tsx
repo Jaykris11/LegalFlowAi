@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useStore } from "@/lib/store/store-provider";
+import { capturePublicLead } from "@/app/actions";
 import {
   decide,
   startConversation,
@@ -82,6 +83,16 @@ export function ReceptionistWidget() {
           source: "ai_receptionist",
         });
         setReference(inquiry.reference);
+        void capturePublicLead({
+          name: reply.patch?.name ?? ctx.name ?? "Website Visitor",
+          email: reply.patch?.email ?? ctx.email ?? "",
+          phone: reply.patch?.phone ?? ctx.phone ?? "",
+          preferredContact: reply.patch?.email ? "email" : "phone",
+          category,
+          description: `Captured via AI receptionist. Visitor message: "${userText.slice(0, 240)}"`,
+          consent: reply.patch?.consent ?? true,
+          source: "ai_receptionist",
+        }).catch(() => {});
       }
     },
     [ctx, createInquiry],
@@ -165,7 +176,7 @@ export function ReceptionistWidget() {
               <div className="leading-tight">
                 <p className="text-sm font-semibold">Sterling Assistant</p>
                 <p className="flex items-center gap-1 text-[11px] text-ivory/60">
-                  <Sparkles className="h-3 w-3 text-gold" /> AI Receptionist · Demo
+                  <Sparkles className="h-3 w-3 text-gold" />                 AI Receptionist
                 </p>
               </div>
             </div>
