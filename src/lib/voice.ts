@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // Free-forever voice for the receptionist, using the browser's Web Speech API.
-// No keys, no vendor. Chrome/Edge support both directions; Safari/partial others.
+// The tone is set to sound like a professional female receptionist: a warm,
+// slightly-forward-pitched female English voice at a calm pace. No keys, no vendor.
 
 type Ctx = {
   onFinal?: (text: string) => void;
@@ -20,6 +21,51 @@ export function isListeningSupported(): boolean {
 
 export function isSpeakingSupported(): boolean {
   return typeof window !== "undefined" && "speechSynthesis" in window;
+}
+
+// Names that (in Chrome/Edge/macOS/Windows) are the female English voices we
+// prefer. Ordered so the most "professional receptionist" sounding ones win.
+const FEMALE_HINTS = [
+  "samantha",        // macOS default female; very natural
+  "serena",          // macOS
+  "karen",           // macOS (British female)
+  "moira",           // macOS
+  "fiona",           // macOS
+  "hazel",           // macOS
+  "libby",           // macOS
+  "amelia",          // Windows/Edge female
+  "jennifer",        // Windows/Edge female
+  "zira",            // Windows/Edge female
+  "aria",            // Windows/Edge female
+  "sonia",           // Windows/Edge female
+  "tessa",           // Windows/Edge female
+  "allison",         // Windows/Edge female
+  "susan",           // Windows/Edge female
+  "google uk english female",
+  "google us english",       // Google's female US voice
+  "microsoft aria",
+  "microsoft zira",
+  "microsoft jenny",
+];
+
+function norm(s: string): string {
+  return (s || "").toLowerCase();
+}
+
+export function pickFemaleVoice(): SpeechSynthesisVoice | null {
+  if (typeof window === "undefined" || !("speechSynthesis" in window)) return null;
+  const voices = window.speechSynthesis.getVoices?.() ?? [];
+  if (!voices.length) return null;
+  const en = voices.filter((v) => norm(v.lang).startsWith("en"));
+  if (!en.length) return null;
+  for (const hint of FEMALE_HINTS) {
+    const hit = en.find((v) => norm(v.name).includes(hint));
+    if (hit) return hit;
+  }
+  const polished = en.filter((v) =>
+    /google|microsoft|samantha|victoria|aria|zira/i.test(v.name),
+  );
+  return polished[0] ?? en[0];
 }
 
 export function createRecognition(ctx: Ctx) {
@@ -45,16 +91,43 @@ export function stopSpeaking() {
   } catch {}
 }
 
-export function speak(text: string, rate = 1) {
+// Professional receptionist delivery: calm pace, warm tone, clear projection.
+const RECEPTIONIST_RATE = 0.96;
+const RECEPTIONIST_PITCH = 1.06;
+
+let pending: { text: string; onend?: () => void } | null = null;
+
+export function speak(text: string, rate = RECEPTIONIST_RATE) {
   if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-  const u = new SpeechSynthesisUtterance(text);
-  u.rate = rate;
-  u.pitch = 1;
-  u.lang = "en-US";
-  // Prefer a local English voice; fall back to whatever the browser has.
-  const voices = window.speechSynthesis.getVoices?.() ?? [];
-  const voice =
-    voices.find((v) => v.lang?.toLowerCase().startsWith("en")) ?? voices[0];
-  if (voice) u.voice = voice;
-  window.speechSynthesis.speak(u);
+  const synth = window.speechSynthesis;
+
+  const build = () => {
+    const u = new SpeechSynthesisUtterance(text);
+    u.rate = rate;
+    u.pitch = RECEPTIONIST_PITCH;
+    u.volume = 0.95;
+    u.lang = "en-US";
+    const voice = pickFemaleVoice();
+    if (voice) u.voice = voice;
+    try { synth.cancel(); } catch {}
+    synth.speak(u);
+  };
+
+  const voices = synth.getVoices?.() ?? [];
+  if (voices.length) {
+    build();
+    return;
+  }
+
+  // Voices are often not registered yet on first call.
+  if (pending) return;
+  pending = { text, onend: () => {} };
+  const flush = () => {
+    if (!pending) return;
+    synth.removeEventListener("voiceschanged", flush);
+    pending = null;
+    build();
+  };
+  synth.addEventListener("voiceschanged", flush);
+  window.setTimeout(flush, 1200);
 }
