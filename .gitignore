@@ -42,3 +42,12 @@ yarn-error.log*
 next-env.d.ts
 
 .vercel
+
+# Remotion render output
+video/out/
+
+node_modules
+**/node_modules/
+video/out/
+
+video/studio.log

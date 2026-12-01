@@ -1,0 +1,20 @@
+{
+  "name": "legalflow-ad-video",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "render": "remotion render out/legalflow-ad.mp4",
+    "studio": "remotion studio"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.303",
+    "@remotion/fonts": "^4.0.303",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "remotion": "4.0.303"
+  },
+  "devDependencies": {
+    "@types/react": "19.1.0",
+    "typescript": "^5.6.0"
+  }
+}
