@@ -8,6 +8,10 @@ import {
   Sparkles,
   ShieldAlert,
   Bot,
+  Mic,
+  MicOff,
+  Volume2,
+  VolumeX,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useStore } from "@/lib/store/store-provider";
@@ -18,6 +22,13 @@ import {
   type ReceptionistContext,
   type ReceptionistReply,
 } from "@/lib/receptionist";
+import {
+  createRecognition,
+  isListeningSupported,
+  isSpeakingSupported,
+  speak,
+  stopSpeaking,
+} from "@/lib/voice";
 import type { Message, PracticeAreaSlug } from "@/lib/types";
 
 interface ChatMessage extends Message {
@@ -34,6 +45,18 @@ export function ReceptionistWidget() {
   const [input, setInput] = React.useState("");
   const [typing, setTyping] = React.useState(false);
   const [reference, setReference] = React.useState<string | null>(null);
+
+  const micSupported = isListeningSupported();
+  const speakSupported = isSpeakingSupported();
+  const [recording, setRecording] = React.useState(false);
+  const [muted, setMuted] = React.useState(false);
+  const micRef = React.useRef<{ start: () => void; stop: () => void } | null>(null);
+  const listeningRef = React.useRef(false);
+
+  React.useEffect(() => () => {
+    try { micRef.current?.stop(); } catch {}
+    stopSpeaking();
+  }, []);
   const scrollRef = React.useRef<HTMLDivElement>(null);
   const initialized = React.useRef(false);
 
@@ -47,7 +70,8 @@ export function ReceptionistWidget() {
       quickReplies: reply.quickReplies,
     };
     setMessages((m) => [...m, msg]);
-  }, []);
+    if (!muted) speak(reply.content);
+  }, [muted]);
 
   // Initialize greeting on first open
   React.useEffect(() => {
@@ -98,7 +122,7 @@ export function ReceptionistWidget() {
     [ctx, createInquiry],
   );
 
-  const send = React.useCallback(
+  const respondTo = React.useCallback(
     (raw: string) => {
       const text = raw.trim();
       if (!text || typing) return;
@@ -128,6 +152,41 @@ export function ReceptionistWidget() {
     },
     [ctx, typing, pushBot, handleAction],
   );
+
+  const toggleMic = React.useCallback(() => {
+    if (!micSupported) return;
+    if (listeningRef.current) {
+      try { micRef.current?.stop(); } catch {}
+      listeningRef.current = false;
+      setRecording(false);
+      return;
+    }
+    const rec = createRecognition({
+      onFinal: (text) => {
+        listeningRef.current = false;
+        setRecording(false);
+        respondTo(text);
+      },
+      onError: () => {
+        listeningRef.current = false;
+        setRecording(false);
+      },
+      onEnd: () => {
+        listeningRef.current = false;
+        setRecording(false);
+      },
+    });
+    if (!rec) return;
+    micRef.current = rec;
+    listeningRef.current = true;
+    setRecording(true);
+    try {
+      rec.start();
+    } catch {
+      listeningRef.current = false;
+      setRecording(false);
+    }
+  }, [micSupported, respondTo]);
 
   const reset = () => {
     setMessages([]);
@@ -189,6 +248,25 @@ export function ReceptionistWidget() {
               >
                 <Sparkles className="h-4 w-4" />
               </button>
+              {speakSupported && (
+                <button
+                  onClick={() => {
+                    setMuted((v) => {
+                      const next = !v;
+                      if (next) stopSpeaking();
+                      return next;
+                    });
+                  }}
+                  className={cn(
+                    "rounded-md p-1.5 hover:bg-ivory/10",
+                    muted ? "text-ivory/40" : "text-ivory/60 hover:text-ivory",
+                  )}
+                  aria-label={muted ? "Unmute voice" : "Mute voice"}
+                  title={muted ? "Mute voice" : "Unmute voice"}
+                >
+                  {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+                </button>
+              )}
               <button
                 onClick={() => setOpen(false)}
                 className="rounded-md p-1.5 text-ivory/60 hover:bg-ivory/10 hover:text-ivory"
@@ -258,7 +336,7 @@ export function ReceptionistWidget() {
               {lastQuickReplies.map((q) => (
                 <button
                   key={q}
-                  onClick={() => send(q)}
+                  onClick={() => respondTo(q)}
                   className="rounded-full border border-gold/40 bg-gold/8 px-3 py-1.5 text-xs font-medium text-navy transition-colors hover:bg-gold/20"
                 >
                   {q}
@@ -271,14 +349,30 @@ export function ReceptionistWidget() {
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              send(input);
+              respondTo(input);
             }}
             className="flex items-center gap-2 border-t border-border p-3"
           >
+            {micSupported && (
+              <button
+                type="button"
+                onClick={toggleMic}
+                aria-label={recording ? "Stop listening" : "Talk to the receptionist"}
+                aria-pressed={recording}
+                className={cn(
+                  "flex h-10 w-10 shrink-0 items-center justify-center rounded-md border transition-colors",
+                  recording
+                    ? "border-red-300 bg-red-50 text-red-600"
+                    : "border-border bg-white text-navy hover:bg-ivory",
+                )}
+              >
+                {recording ? <MicOff className="h-4 w-4 animate-pulse" /> : <Mic className="h-4 w-4" />}
+              </button>
+            )}
             <input
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Type your message…"
+              placeholder="Type or tap the mic and speak…"
               className="h-10 flex-1 rounded-md border border-border bg-white px-3 text-sm text-navy placeholder:text-slate-light/70 focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/25"
             />
             <button
