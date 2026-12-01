@@ -26,9 +26,9 @@ import {
   createRecognition,
   isListeningSupported,
   isSpeakingSupported,
-  speak,
   stopSpeaking,
 } from "@/lib/voice";
+import { speakOrFallback, stopElevenLabs } from "@/lib/eleven";
 import type { Message, PracticeAreaSlug } from "@/lib/types";
 
 interface ChatMessage extends Message {
@@ -56,6 +56,7 @@ export function ReceptionistWidget() {
   React.useEffect(() => () => {
     try { micRef.current?.stop(); } catch {}
     stopSpeaking();
+    stopElevenLabs();
   }, []);
   const scrollRef = React.useRef<HTMLDivElement>(null);
   const initialized = React.useRef(false);
@@ -70,7 +71,7 @@ export function ReceptionistWidget() {
       quickReplies: reply.quickReplies,
     };
     setMessages((m) => [...m, msg]);
-    if (!muted) speak(reply.content);
+    if (!muted) void speakOrFallback(reply.content);
   }, [muted]);
 
   // Initialize greeting on first open
@@ -253,7 +254,7 @@ export function ReceptionistWidget() {
                   onClick={() => {
                     setMuted((v) => {
                       const next = !v;
-                      if (next) stopSpeaking();
+                      if (next) { stopSpeaking(); stopElevenLabs(); }
                       return next;
                     });
                   }}
