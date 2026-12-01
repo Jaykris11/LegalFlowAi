@@ -1,4 +1,4 @@
-"use server";
+﻿"use server";
 
 import { redirect } from "next/navigation";
 import { createServerSupabase } from "@/lib/supabase/server";
@@ -317,6 +317,63 @@ export async function persistUpdateSettings(patch: Partial<OrganizationSettings>
 }
 
 // ------------------------------------------------------------ public lead capture
+
+const DEMO_STAFF_EMAIL: Record<string, string> = {
+  stf_victoria: "v.sterling@sterlingassociates.example",
+  stf_marcus: "m.chen@sterlingassociates.example",
+  stf_alana: "a.brooks@sterlingassociates.example",
+  stf_priya: "p.nair@sterlingassociates.example",
+  stf_daniel: "d.okafor@sterlingassociates.example",
+};
+
+export async function bookPublicConsultation(
+  input: ConsultationInput & { attorneyEmail?: string },
+): Promise<{ ok: boolean; id?: string }> {
+  try {
+    const admin = createAdminSupabase();
+    const { data: org } = await admin
+      .from("organizations")
+      .select("id")
+      .eq("slug", "sterling-associates")
+      .maybeSingle();
+    if (!org) return { ok: false };
+
+    let attorneyId: string | null = null;
+    const email = input.attorneyEmail || DEMO_STAFF_EMAIL[input.attorneyId] || "";
+    if (email) {
+      const { data: staff } = await admin
+        .from("staff_profiles")
+        .select("id")
+        .eq("organization_id", org.id)
+        .eq("email", email)
+        .maybeSingle();
+      attorneyId = staff?.id ?? null;
+    }
+
+    const { data, error } = await admin
+      .from("consultations")
+      .insert({
+        organization_id: org.id,
+        inquiry_id: input.inquiryId ?? null,
+        client_id: input.clientId ?? null,
+        client_name: input.clientName,
+        client_email: input.clientEmail,
+        practice_area: input.practiceArea,
+        attorney_id: attorneyId,
+        scheduled_at: input.scheduledAt,
+        duration_minutes: input.durationMinutes ?? 45,
+        status: "scheduled",
+        location: input.location,
+        notes: input.notes ?? null,
+      })
+      .select("id")
+      .single();
+    if (error || !data) return { ok: false };
+    return { ok: true, id: data.id };
+  } catch {
+    return { ok: false };
+  }
+}
 
 export async function capturePublicLead(input: InquiryInput): Promise<{ ok: boolean; reference?: string }> {
   const admin = createAdminSupabase();

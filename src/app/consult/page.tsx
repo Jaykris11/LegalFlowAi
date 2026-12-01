@@ -8,6 +8,7 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { useStore } from "@/lib/store/store-provider";
+import { bookPublicConsultation } from "@/app/actions";
 import { SiteShell } from "@/components/site/site-shell";
 import { Button } from "@/components/ui/button";
 import { Input, Textarea, Field, Select } from "@/components/ui/input";
@@ -92,23 +93,38 @@ export default function ConsultPage() {
     return Object.keys(e).length === 0;
   };
 
-  const onSubmit = (e: React.FormEvent) => {
+  const [submitting, setSubmitting] = React.useState(false);
+  const [submitError, setSubmitError] = React.useState<string | null>(null);
+
+  const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!validate()) return;
+    setSubmitting(true);
+    setSubmitError(null);
     const attorney = staffProfiles.find((s) => s.id === form.attorneyId);
     setAttorneyName(attorney?.name ?? "our team");
     const datetime = new Date(`${form.date}T${form.time}:00`).toISOString();
-    const con = createConsultation({
+    const payload = {
       clientName: form.name,
       clientEmail: form.email,
       practiceArea: form.practiceArea as PracticeAreaSlug,
       attorneyId: form.attorneyId,
+      attorneyEmail: attorney?.email,
       scheduledAt: datetime,
       location: form.location,
       notes: form.notes,
       durationMinutes: 45,
-    });
-    setConsultationId(con.id);
+    };
+    const res = await bookPublicConsultation(payload);
+    if (res.ok && res.id) {
+      setConsultationId(res.id);
+    } else {
+      // fallback: local demo record so flow still completes in non-production/demo
+      const con = createConsultation(payload);
+      setConsultationId(con.id);
+      if (!res.ok) setSubmitError("Saved locally. Live booking will sync when the server is reachable.");
+    }
+    setSubmitting(false);
     setStep("done");
   };
 
@@ -147,6 +163,7 @@ export default function ConsultPage() {
                   Reference {consultationId.slice(0, 8).toUpperCase()}
                 </p>
               )}
+              {submitError && <p className="mt-3 text-xs text-amber-700">{submitError}</p>}
               <div className="mt-6 inline-flex items-center gap-2 rounded-lg border border-border bg-card px-4 py-3 text-sm text-navy">
                 <CalendarDays className="h-4 w-4 text-gold" />
                 {selectedDateObj?.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" })}
@@ -247,8 +264,8 @@ export default function ConsultPage() {
                   <Clock3 className="mt-0.5 h-4 w-4 shrink-0" />
                   Consultation typically lasts about 45 minutes.
                 </p>
-                <Button type="submit" size="lg">
-                  Confirm Consultation Request
+                <Button type="submit" size="lg" disabled={submitting}>
+                  {submitting ? "Submitting…" : "Confirm Consultation Request"}
                 </Button>
               </div>
             </form>

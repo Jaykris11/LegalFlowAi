@@ -97,8 +97,14 @@ const RECEPTIONIST_PITCH = 1.06;
 
 let pending: { text: string; onend?: () => void } | null = null;
 
-export function speak(text: string, rate = RECEPTIONIST_RATE) {
+export function speak(
+  text: string,
+  opts: number | { rate?: number; onStart?: () => void; onEnd?: () => void } = RECEPTIONIST_RATE,
+) {
   if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+  const rate = typeof opts === "number" ? opts : opts.rate ?? RECEPTIONIST_RATE;
+  const onStart = typeof opts === "number" ? undefined : opts.onStart;
+  const onEnd = typeof opts === "number" ? undefined : opts.onEnd;
   const synth = window.speechSynthesis;
 
   const build = () => {
@@ -109,6 +115,9 @@ export function speak(text: string, rate = RECEPTIONIST_RATE) {
     u.lang = "en-US";
     const voice = pickFemaleVoice();
     if (voice) u.voice = voice;
+    u.onstart = () => onStart?.();
+    u.onend = () => onEnd?.();
+    u.onerror = () => onEnd?.();
     try { synth.cancel(); } catch {}
     synth.speak(u);
   };
@@ -119,14 +128,14 @@ export function speak(text: string, rate = RECEPTIONIST_RATE) {
     return;
   }
 
-  // Voices are often not registered yet on first call.
   if (pending) return;
-  pending = { text, onend: () => {} };
+  pending = { text, onend: () => onEnd?.() };
   const flush = () => {
     if (!pending) return;
     synth.removeEventListener("voiceschanged", flush);
     pending = null;
     build();
+    onStart?.();
   };
   synth.addEventListener("voiceschanged", flush);
   window.setTimeout(flush, 1200);
