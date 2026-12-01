@@ -239,3 +239,15 @@ export interface Session {
   portal: boolean;
   clientId?: string;
 }
+
+// The full firm dataset handed to the client store (staff view).
+export interface FirmState {
+  inquiries: Inquiry[];
+  clients: Client[];
+  consultations: Consultation[];
+  tasks: FollowUpTask[];
+  conversations: Conversation[];
+  documents: DocumentRecord[];
+  settings: OrganizationSettings;
+  auditLogs: AuditLog[];
+}

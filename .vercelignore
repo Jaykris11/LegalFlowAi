@@ -1,0 +1,16 @@
+# Never upload local secrets to Vercel
+.env.local
+.env*.local
+.env
+
+# Build/deps
+node_modules
+.next
+out
+build
+
+# Local artifacts
+*.log
+docs/superpowers
+tests
+qa-*.png

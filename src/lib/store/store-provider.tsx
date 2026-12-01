@@ -21,11 +21,30 @@ import type {
   OrganizationSettings,
   AuditLog,
   Session,
+  FirmState,
   PracticeAreaSlug,
   ContactMethod,
   LeadSource,
   Role,
 } from "@/lib/types";
+import {
+  signOutAction,
+  persistCreateInquiry,
+  persistUpdateInquiryStatus,
+  persistAssignInquiry,
+  persistAddInquiryNote,
+  persistCreateConsultation,
+  persistUpdateConsultationStatus,
+  persistRescheduleConsultation,
+  persistToggleTask,
+  persistAddTask,
+  persistAddMessage,
+  persistUpdateConversation,
+  persistAddDocument,
+  persistRemoveDocument,
+  persistUpdateClient,
+  persistUpdateSettings,
+} from "@/app/actions";
 import {
   ORG_ID,
   organization,
@@ -43,16 +62,7 @@ import {
 
 const STORAGE_KEY = "legalflow_state_v1";
 
-interface PersistedState {
-  inquiries: Inquiry[];
-  clients: Client[];
-  consultations: Consultation[];
-  tasks: FollowUpTask[];
-  conversations: Conversation[];
-  documents: DocumentRecord[];
-  settings: OrganizationSettings;
-  auditLogs: AuditLog[];
-}
+type PersistedState = FirmState;
 
 interface StoreValue extends PersistedState {
   session: Session | null;
@@ -161,21 +171,36 @@ function readStoredSession(): Session | null {
   }
 }
 
-export function StoreProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<PersistedState>(readStoredState);
-  const [session, setSession] = useState<Session | null>(readStoredSession);
+export function StoreProvider({
+  children,
+  mode = "demo",
+  initialState,
+  initialSession,
+}: {
+  children: ReactNode;
+  mode?: "demo" | "server";
+  initialState?: PersistedState;
+  initialSession?: Session | null;
+}) {
+  const serverMode = mode === "server";
+  const [state, setState] = useState<PersistedState>(() => initialState ?? readStoredState());
+  const [session, setSession] = useState<Session | null>(() =>
+    initialSession !== undefined ? initialSession : readStoredSession(),
+  );
 
   // Persist state to localStorage. Guard for server-rendered rendering.
   useEffect(() => {
+    if (serverMode) return;
     if (typeof window === "undefined") return;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch {
       // quota / unavailable
     }
-  }, [state]);
+  }, [state, serverMode]);
 
   useEffect(() => {
+    if (serverMode) return;
     if (typeof window === "undefined") return;
     try {
       if (session) localStorage.setItem(`${STORAGE_KEY}_session`, JSON.stringify(session));
@@ -183,7 +208,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     } catch {
       // ignore
     }
-  }, [session]);
+  }, [session, serverMode]);
 
   const log = useCallback(
     (action: string, targetType: string, targetId: string, metadata?: Record<string, string>) => {
@@ -203,6 +228,16 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       });
     },
     [session],
+  );
+
+  const persist = useCallback(
+    (fn: () => Promise<unknown>) => {
+      if (!serverMode) return;
+      void fn().catch(() => {
+        // Optimistic UI already applied; a failed write surfaces on next load.
+      });
+    },
+    [serverMode],
   );
 
   const signIn = useCallback((email: string, role: Role = "owner", portal = false) => {
@@ -235,7 +270,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     return true;
   }, [state.clients]);
 
-  const signOut = useCallback(() => setSession(null), []);
+  const signOut = useCallback(() => {
+    setSession(null);
+    if (serverMode) void signOutAction().catch(() => {});
+  }, [serverMode]);
 
   const createInquiry = useCallback(
     (input: NewInquiryInput) => {
@@ -261,9 +299,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       };
       setState((s) => ({ ...s, inquiries: [inquiry, ...s.inquiries] }));
       log("inquiry.created", "inquiry", inquiry.id);
+      persist(() => persistCreateInquiry({ ...input, source: input.source ?? "website" }));
       return inquiry;
     },
-    [session, log],
+    [session, log, persist],
   );
 
   const updateInquiryStatus = useCallback(
@@ -286,8 +325,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         ),
       }));
       log("inquiry.status_changed", "inquiry", id, { to: status });
+      persist(() => persistUpdateInquiryStatus(id, status));
     },
-    [session, log],
+    [session, log, persist],
   );
 
   const assignInquiry = useCallback(
@@ -299,8 +339,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         ),
       }));
       log("inquiry.assigned", "inquiry", id, { staffId });
+      persist(() => persistAssignInquiry(id, staffId));
     },
-    [log],
+    [log, persist],
   );
 
   const addInquiryNote = useCallback(
@@ -329,8 +370,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         ),
       }));
       log("inquiry.note_added", "inquiry", id);
+      persist(() => persistAddInquiryNote(id, body));
     },
-    [session, log],
+    [session, log, persist],
   );
 
   const createConsultation = useCallback(
@@ -355,9 +397,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       };
       setState((s) => ({ ...s, consultations: [consultation, ...s.consultations] }));
       log("consultation.created", "consultation", consultation.id);
+      persist(() => persistCreateConsultation(input));
       return consultation;
     },
-    [log],
+    [log, persist],
   );
 
   const updateConsultationStatus = useCallback(
@@ -367,8 +410,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         consultations: s.consultations.map((c) => (c.id === id ? { ...c, status } : c)),
       }));
       log("consultation.status_changed", "consultation", id, { to: status });
+      persist(() => persistUpdateConsultationStatus(id, status));
     },
-    [log],
+    [log, persist],
   );
 
   const rescheduleConsultation = useCallback(
@@ -380,16 +424,23 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         ),
       }));
       log("consultation.rescheduled", "consultation", id, { scheduledAt });
+      persist(() => persistRescheduleConsultation(id, scheduledAt));
     },
-    [log],
+    [log, persist],
   );
 
-  const toggleTask = useCallback((id: string) => {
-    setState((s) => ({
-      ...s,
-      tasks: s.tasks.map((t) => (t.id === id ? { ...t, completed: !t.completed } : t)),
-    }));
-  }, []);
+  const toggleTask = useCallback(
+    (id: string) => {
+      const current = state.tasks.find((t) => t.id === id);
+      const next = !current?.completed;
+      setState((s) => ({
+        ...s,
+        tasks: s.tasks.map((t) => (t.id === id ? { ...t, completed: next } : t)),
+      }));
+      persist(() => persistToggleTask(id, next));
+    },
+    [persist, state.tasks],
+  );
 
   const addTask = useCallback<StoreValue["addTask"]>(
     (input) => {
@@ -405,8 +456,17 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         createdAt: now(),
       };
       setState((s) => ({ ...s, tasks: [task, ...s.tasks] }));
+      persist(() =>
+        persistAddTask({
+          title: input.title,
+          dueAt: input.dueAt,
+          priority: input.priority,
+          inquiryId: input.inquiryId,
+          assigneeId: input.assigneeId,
+        }),
+      );
     },
-    [],
+    [persist],
   );
 
   const addMessage = useCallback<StoreValue["addMessage"]>(
@@ -427,32 +487,39 @@ export function StoreProvider({ children }: { children: ReactNode }) {
             : c,
         ),
       }));
+      persist(() => persistAddMessage(conversationId, role, content, quickReplies));
     },
-    [],
+    [persist],
   );
 
-  const updateConversation = useCallback<StoreValue["updateConversation"]>((id, patch) => {
-    setState((s) => ({
-      ...s,
-      conversations: s.conversations.map((c) => (c.id === id ? { ...c, ...patch } : c)),
-    }));
-  }, []);
+  const updateConversation = useCallback<StoreValue["updateConversation"]>(
+    (id, patch) => {
+      setState((s) => ({
+        ...s,
+        conversations: s.conversations.map((c) => (c.id === id ? { ...c, ...patch } : c)),
+      }));
+      persist(() => persistUpdateConversation(id, patch));
+    },
+    [persist],
+  );
 
   const addDocument = useCallback<StoreValue["addDocument"]>(
     (doc) => {
       const record: DocumentRecord = { ...doc, id: uid("doc"), uploadedAt: now() };
       setState((s) => ({ ...s, documents: [record, ...s.documents] }));
       log("document.uploaded", "document", record.id);
+      persist(() => persistAddDocument(doc));
     },
-    [log],
+    [log, persist],
   );
 
   const removeDocument = useCallback(
     (id: string) => {
       setState((s) => ({ ...s, documents: s.documents.filter((d) => d.id !== id) }));
       log("document.removed", "document", id);
+      persist(() => persistRemoveDocument(id));
     },
-    [log],
+    [log, persist],
   );
 
   const updateClient = useCallback(
@@ -462,13 +529,18 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         clients: s.clients.map((c) => (c.id === id ? { ...c, ...patch } : c)),
       }));
       log("client.updated", "client", id);
+      persist(() => persistUpdateClient(id, patch));
     },
-    [log],
+    [log, persist],
   );
 
-  const updateSettings = useCallback((patch: Partial<OrganizationSettings>) => {
-    setState((s) => ({ ...s, settings: { ...s.settings, ...patch } }));
-  }, []);
+  const updateSettings = useCallback(
+    (patch: Partial<OrganizationSettings>) => {
+      setState((s) => ({ ...s, settings: { ...s.settings, ...patch } }));
+      persist(() => persistUpdateSettings(patch));
+    },
+    [persist],
+  );
 
   const resetDemo = useCallback(() => {
     setState(buildInitialState());
