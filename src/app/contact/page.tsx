@@ -55,15 +55,15 @@ export default function ContactPage() {
 
   return (
     <SiteShell>
-      <section className="border-b border-border bg-ivory pt-14 pb-12 lg:pt-20 lg:pb-14">
-        <div className="container-lf max-w-3xl">
+      <section className="border-b border-border bg-ivory py-8 lg:py-12">
+        <div className="mx-auto max-w-[1440px] px-6 lg:px-12">
           <span className="eyebrow-pill">Contact</span>
-          <h1 className="mt-4 font-display text-4xl font-normal leading-[1.04] text-navy sm:text-5xl lg:text-6xl">
+          <h1 className="mt-3 font-display text-4xl font-normal leading-[1.02] text-navy sm:text-5xl">
             Get in touch{" "}
             <span className="font-display-italic text-gold">with</span> our
             team.
           </h1>
-          <p className="mt-5 text-base leading-relaxed text-slate sm:text-lg">
+          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate sm:text-base">
             Have a question or ready to schedule a consultation? We&apos;re here
             to help. This contact form sends a message to our firm and our
             virtual receptionist can assist immediately.
@@ -71,8 +71,8 @@ export default function ContactPage() {
         </div>
       </section>
 
-      <section className="py-14">
-        <div className="container-lf grid gap-10 lg:grid-cols-3">
+      <section className="py-10 lg:py-12">
+        <div className="mx-auto grid max-w-[1440px] gap-8 px-6 lg:grid-cols-3 lg:px-12">
           {/* Contact info */}
           <aside className="space-y-4">
             <div className="flex items-start gap-3 rounded-xl border border-border bg-card p-5">

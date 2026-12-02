@@ -43,22 +43,22 @@ const principles = [
 export default function AboutPage() {
   return (
     <SiteShell>
-      <section className="border-b border-border bg-ivory pt-14 pb-12 lg:pt-20 lg:pb-16">
-        <div className="container-lf grid items-center gap-10 lg:grid-cols-12">
+      <section className="border-b border-border bg-ivory py-8 lg:py-12">
+        <div className="mx-auto grid max-w-[1440px] items-center gap-8 px-6 lg:grid-cols-12 lg:px-12">
           <div className="lg:col-span-7">
             <span className="eyebrow-pill">About the Firm</span>
-            <h1 className="mt-4 font-display text-4xl font-normal leading-[1.04] text-navy sm:text-5xl lg:text-6xl">
+            <h1 className="mt-3 font-display text-4xl font-normal leading-[1.02] text-navy sm:text-5xl">
               Family law with a{" "}
               <span className="font-display-italic text-gold">human</span>{" "}
               touch.
             </h1>
-            <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate sm:text-lg">
+            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate sm:text-base">
               Sterling &amp; Associates was founded in 1998 on a simple belief:
               family matters deserve both sharp legal strategy and genuine
               compassion.
             </p>
           </div>
-          <div className="relative h-64 overflow-hidden rounded-[1.75rem] shadow-md lg:col-span-5 lg:h-72">
+          <div className="relative h-56 overflow-hidden rounded-[1.5rem] shadow-md lg:col-span-5 lg:h-64">
             <Image
               src={editorialImages.mediation}
               alt="Sterling & Associates courtyard sanctuary"

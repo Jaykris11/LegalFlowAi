@@ -15,15 +15,15 @@ export const metadata: Metadata = {
 export default function AttorneysPage() {
   return (
     <SiteShell>
-      <section className="border-b border-border bg-ivory pt-14 pb-12 lg:pt-20 lg:pb-16">
-        <div className="container-lf max-w-3xl">
+      <section className="border-b border-border bg-ivory py-8 lg:py-12">
+        <div className="mx-auto max-w-[1440px] px-6 lg:px-12">
           <span className="eyebrow-pill">Our Team</span>
-          <h1 className="mt-4 font-display text-4xl font-normal leading-[1.04] text-navy sm:text-5xl lg:text-6xl">
+          <h1 className="mt-3 font-display text-4xl font-normal leading-[1.02] text-navy sm:text-5xl">
             The counsel{" "}
             <span className="font-display-italic text-gold">behind</span> the
             firm.
           </h1>
-          <p className="mt-5 text-base leading-relaxed text-slate sm:text-lg">
+          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate sm:text-base">
             Our attorneys combine decades of family law experience with a
             genuine commitment to listening. Together, we represent families
             across the Bay Area with care and conviction.
@@ -31,8 +31,8 @@ export default function AttorneysPage() {
         </div>
       </section>
 
-      <section className="py-16">
-        <div className="container-lf">
+      <section className="py-10 lg:py-12">
+        <div className="mx-auto max-w-[1440px] px-6 lg:px-12">
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {staffProfiles.map((staff) => {
               const initials = staff.name

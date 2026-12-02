@@ -22,15 +22,15 @@ export const metadata: Metadata = {
 export default function PracticeAreasPage() {
   return (
     <SiteShell>
-      <section className="border-b border-border bg-ivory pt-14 pb-12 lg:pt-20 lg:pb-16">
-        <div className="container-lf max-w-3xl">
+      <section className="border-b border-border bg-ivory py-8 lg:py-12">
+        <div className="mx-auto max-w-[1440px] px-6 lg:px-12">
           <span className="eyebrow-pill">Practice Areas</span>
-          <h1 className="mt-4 font-display text-4xl font-normal leading-[1.04] text-navy sm:text-5xl lg:text-6xl">
+          <h1 className="mt-3 font-display text-4xl font-normal leading-[1.02] text-navy sm:text-5xl">
             Legal counsel{" "}
             <span className="font-display-italic text-gold">built</span> around
             your family&apos;s needs.
           </h1>
-          <p className="mt-5 text-base leading-relaxed text-slate sm:text-lg">
+          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate sm:text-base">
             Every family matter is different. Our attorneys bring deep
             experience and a compassionate approach to the full range of family
             law.
@@ -38,8 +38,8 @@ export default function PracticeAreasPage() {
         </div>
       </section>
 
-      <section className="py-16">
-        <div className="container-lf">
+      <section className="py-10 lg:py-12">
+        <div className="mx-auto max-w-[1440px] px-6 lg:px-12">
           <div className="grid gap-5 md:grid-cols-2">
             {practiceAreas.map((pa, i) => {
               const iconName = practiceAreaIcons[pa.slug] ?? "scale";

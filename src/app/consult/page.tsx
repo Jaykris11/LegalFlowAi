@@ -172,18 +172,18 @@ export default function ConsultPage() {
   return (
     <SiteShell>
       {/* Editorial Top Header */}
-      <section className="border-b border-border bg-ivory pt-12 pb-10 lg:pt-16 lg:pb-12">
-        <div className="container-lf">
-          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+      <section className="border-b border-border bg-ivory py-8 lg:py-10">
+        <div className="mx-auto max-w-[1440px] px-6 lg:px-12">
+          <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
             <div className="max-w-2xl">
               <span className="eyebrow-pill">Private Booking · 45 Minutes</span>
-              <h1 className="mt-4 font-display text-4xl font-normal leading-[1.04] text-navy sm:text-5xl lg:text-6xl">
+              <h1 className="mt-3 font-display text-4xl font-normal leading-[1.02] text-navy sm:text-5xl">
                 Reserve your{" "}
                 <span className="font-display-italic text-gold">confidential</span>{" "}
                 consultation.
               </h1>
             </div>
-            <p className="max-w-md text-sm leading-relaxed text-slate">
+            <p className="max-w-md text-xs leading-relaxed text-slate sm:text-sm">
               Select your matter, preferred counsel, and time below. This is a
               demonstration booking experience — no real calendar invitation is
               dispatched.
@@ -192,8 +192,8 @@ export default function ConsultPage() {
         </div>
       </section>
 
-      <section className="py-12 lg:py-16">
-        <div className="container-lf">
+      <section className="py-8 lg:py-10">
+        <div className="mx-auto max-w-[1440px] px-6 lg:px-12">
           {step === "done" ? (
             <div className="mx-auto max-w-2xl rounded-[2rem] border border-border bg-card p-8 text-center shadow-[0_20px_50px_rgba(14,28,43,0.06)] sm:p-12">
               <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-success/10 text-success">
