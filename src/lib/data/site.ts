@@ -106,3 +106,51 @@ export const attorneyPortraits: Record<string, string> = {
   stf_marcus: "/images/attorney-marcus.jpg",
   stf_alana: "/images/attorney-alana.jpg",
 };
+
+export const legalCredentials = [
+  "State Bar of California",
+  "American Academy of Matrimonial Lawyers",
+  "Northern California Super Lawyers",
+  "Chambers High Net Worth Guide",
+  "Bar Association of San Francisco",
+];
+
+export const representativeOutcomes = [
+  {
+    matter: "High-Asset Marital Estate & Equity Division",
+    jurisdiction: "San Francisco Superior Court",
+    outcome: "$14.2M Preserved",
+    summary:
+      "Structured a tax-advantaged buyout of founder equity and pre-IPO RSUs through private mediation without trial.",
+  },
+  {
+    matter: "Interstate Child Custody & Relocation",
+    jurisdiction: "Marin County Family Court",
+    outcome: "Primary Custody Secured",
+    summary:
+      "Obtained favorable parenting schedule and educational decision-making authority while preserving co-parenting harmony.",
+  },
+  {
+    matter: "Executive Spousal Support Modification",
+    jurisdiction: "Santa Clara Superior Court",
+    outcome: "90-Day Resolution",
+    summary:
+      "Negotiated a structured step-down support agreement reflecting variable compensation and retirement milestones.",
+  },
+  {
+    matter: "Emergency Protective & Restraining Order",
+    jurisdiction: "Alameda County Superior Court",
+    outcome: "Full Order Granted",
+    summary:
+      "Secured immediate temporary and permanent protective orders alongside exclusive residence use within 48 hours.",
+  },
+];
+
+export const jurisdictionsServed = [
+  "San Francisco County",
+  "Marin County",
+  "San Mateo County",
+  "Santa Clara County",
+  "Alameda County",
+  "Contra Costa County",
+];

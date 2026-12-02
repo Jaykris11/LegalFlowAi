@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { motion } from "framer-motion";
 import {
   ArrowUpRight,
   ArrowDownRight,
@@ -46,7 +47,12 @@ function KpiCard({
   hint?: string;
 }) {
   return (
-    <div className="rounded-2xl border border-border bg-card p-6 shadow-[0_2px_12px_rgba(14,28,43,0.03)] transition-all hover:border-gold/40">
+    <motion.div
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+      className="rounded-2xl border border-border bg-card p-6 shadow-[0_2px_12px_rgba(14,28,43,0.03)] transition-colors hover:border-gold/40"
+    >
       <div className="flex items-start justify-between">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-light">
@@ -73,7 +79,7 @@ function KpiCard({
         )}
         {hint && <span className="text-[11px] text-slate-light">{hint}</span>}
       </div>
-    </div>
+    </motion.div>
   );
 }
 

@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { motion, AnimatePresence } from "framer-motion";
 import {
   CalendarDays,
   Clock3,
@@ -294,46 +295,55 @@ export default function ConsultPage() {
                   </div>
                 </div>
 
-                {selectedAttorney && (
-                  <div className="rounded-[1.75rem] border border-border bg-card p-6 shadow-xs">
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-gold">
-                      Selected Counsel
-                    </p>
-                    <div className="mt-4 flex items-center gap-4">
-                      {attorneyPortraits[selectedAttorney.id] ? (
-                        <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl bg-ivory-dim">
-                          <Image
-                            src={attorneyPortraits[selectedAttorney.id]}
-                            alt={selectedAttorney.name}
-                            fill
-                            className="object-cover object-top"
-                          />
-                        </div>
-                      ) : (
-                        <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-navy font-display text-xl text-gold">
-                          {selectedAttorney.name[0]}
-                        </div>
-                      )}
-                      <div>
-                        <h3 className="font-display text-2xl font-medium text-navy">
-                          {selectedAttorney.name}
-                        </h3>
-                        <p className="text-xs font-medium text-slate-light">
-                          {selectedAttorney.title}
-                        </p>
-                        {selectedAttorney.barNumber && (
-                          <p className="mt-1 flex items-center gap-1 text-[11px] text-slate">
-                            <Star className="h-3 w-3 fill-gold text-gold" />
-                            Bar No. {selectedAttorney.barNumber}
-                          </p>
+                <AnimatePresence mode="wait">
+                  {selectedAttorney && (
+                    <motion.div
+                      key={selectedAttorney.id}
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -10 }}
+                      transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                      className="rounded-[1.75rem] border border-border bg-card p-6 shadow-xs"
+                    >
+                      <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-gold">
+                        Selected Counsel
+                      </p>
+                      <div className="mt-4 flex items-center gap-4">
+                        {attorneyPortraits[selectedAttorney.id] ? (
+                          <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl bg-ivory-dim">
+                            <Image
+                              src={attorneyPortraits[selectedAttorney.id]}
+                              alt={selectedAttorney.name}
+                              fill
+                              className="object-cover object-top"
+                            />
+                          </div>
+                        ) : (
+                          <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-navy font-display text-xl text-gold">
+                            {selectedAttorney.name[0]}
+                          </div>
                         )}
+                        <div>
+                          <h3 className="font-display text-2xl font-medium text-navy">
+                            {selectedAttorney.name}
+                          </h3>
+                          <p className="text-xs font-medium text-slate-light">
+                            {selectedAttorney.title}
+                          </p>
+                          {selectedAttorney.barNumber && (
+                            <p className="mt-1 flex items-center gap-1 text-[11px] text-slate">
+                              <Star className="h-3 w-3 fill-gold text-gold" />
+                              Bar No. {selectedAttorney.barNumber}
+                            </p>
+                          )}
+                        </div>
                       </div>
-                    </div>
-                    <p className="mt-4 text-sm leading-relaxed text-slate">
-                      {selectedAttorney.bio}
-                    </p>
-                  </div>
-                )}
+                      <p className="mt-4 text-sm leading-relaxed text-slate">
+                        {selectedAttorney.bio}
+                      </p>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </aside>
 
               {/* Right Column: Interactive Booking Form */}

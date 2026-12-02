@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { Menu, X, Scale, ChevronDown, ArrowUpRight, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { practiceAreas } from "@/lib/data/seed";
+import { ScrollProgressBar } from "@/components/motion/reveal";
 
 const navLinks = [
   { href: "/about", label: "About" },
@@ -29,14 +30,16 @@ export function SiteHeader() {
   }, []);
 
   return (
-    <header
-      className={cn(
-        "sticky top-0 z-40 w-full border-b transition-all duration-300",
-        scrolled
-          ? "border-border/90 bg-ivory/90 backdrop-blur-xl shadow-[0_4px_20px_rgba(14,28,43,0.05)]"
-          : "border-border/60 bg-ivory/95 backdrop-blur-md",
-      )}
-    >
+    <>
+      <ScrollProgressBar />
+      <header
+        className={cn(
+          "sticky top-0 z-40 w-full border-b transition-all duration-300",
+          scrolled
+            ? "border-border/90 bg-ivory/90 backdrop-blur-xl shadow-[0_4px_20px_rgba(14,28,43,0.05)]"
+            : "border-border/60 bg-ivory/95 backdrop-blur-md",
+        )}
+      >
       <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-4 px-5 lg:px-10">
         <Link href="/" className="group flex items-center gap-2.5">
           <span className="flex h-9 w-9 items-center justify-center rounded-full bg-navy text-gold transition-transform duration-300 group-hover:scale-105">
@@ -177,6 +180,7 @@ export function SiteHeader() {
           </nav>
         </div>
       )}
-    </header>
+      </header>
+    </>
   );
 }
