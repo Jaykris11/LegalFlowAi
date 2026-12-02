@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import {
   ArrowRight,
   Scale,
@@ -9,6 +10,7 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { staffProfiles, practiceAreas, consultations } from "@/lib/data/seed";
+import { attorneyPortraits } from "@/lib/data/site";
 import { SiteShell } from "@/components/site/site-shell";
 import { Avatar } from "@/components/ui/misc";
 
@@ -71,7 +73,18 @@ export default async function AttorneyPage({
             <span className="text-navy">{staff.name}</span>
           </nav>
           <div className="flex flex-col items-start gap-6 sm:flex-row sm:items-center">
-            <Avatar name={staff.name} color={staff.avatarColor} size={96} />
+            {attorneyPortraits[staff.id] ? (
+              <div className="relative h-28 w-28 shrink-0 overflow-hidden rounded-3xl border border-border shadow-md">
+                <Image
+                  src={attorneyPortraits[staff.id]}
+                  alt={staff.name}
+                  fill
+                  className="object-cover object-top"
+                />
+              </div>
+            ) : (
+              <Avatar name={staff.name} color={staff.avatarColor} size={96} />
+            )}
             <div>
               <span className="eyebrow">{staff.title}</span>
               <h1 className="mt-1 font-display text-3xl font-semibold text-navy sm:text-4xl">

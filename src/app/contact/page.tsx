@@ -55,13 +55,15 @@ export default function ContactPage() {
 
   return (
     <SiteShell>
-      <section className="border-b border-border bg-ivory py-16">
+      <section className="border-b border-border bg-ivory pt-14 pb-12 lg:pt-20 lg:pb-14">
         <div className="container-lf max-w-3xl">
-          <span className="eyebrow">Contact</span>
-          <h1 className="mt-3 text-4xl font-semibold text-navy sm:text-5xl">
-            Get in touch with our team
+          <span className="eyebrow-pill">Contact</span>
+          <h1 className="mt-4 font-display text-4xl font-normal leading-[1.04] text-navy sm:text-5xl lg:text-6xl">
+            Get in touch{" "}
+            <span className="font-display-italic text-gold">with</span> our
+            team.
           </h1>
-          <p className="mt-5 text-lg leading-relaxed text-slate">
+          <p className="mt-5 text-base leading-relaxed text-slate sm:text-lg">
             Have a question or ready to schedule a consultation? We&apos;re here
             to help. This contact form sends a message to our firm and our
             virtual receptionist can assist immediately.

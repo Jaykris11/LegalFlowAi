@@ -46,18 +46,18 @@ function KpiCard({
   hint?: string;
 }) {
   return (
-    <div className="rounded-xl border border-border bg-card p-5">
+    <div className="rounded-2xl border border-border bg-card p-6 shadow-[0_2px_12px_rgba(14,28,43,0.03)] transition-all hover:border-gold/40">
       <div className="flex items-start justify-between">
         <div>
-          <p className="text-xs font-medium uppercase tracking-wide text-slate-light">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-light">
             {label}
           </p>
-          <p className="mt-2 font-display text-3xl font-semibold text-navy">
+          <p className="mt-2 font-display text-4xl font-medium text-navy">
             {value}
           </p>
         </div>
-        <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-navy/5 text-navy">
-          <Icon className="h-4 w-4" />
+        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-ivory text-navy">
+          <Icon className="h-4 w-4 text-gold" />
         </span>
       </div>
       <div className="mt-3 flex items-center gap-2">
@@ -107,17 +107,20 @@ export default function OverviewPage() {
       <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl font-semibold text-navy">Overview</h1>
+          <span className="eyebrow">Practice Intelligence</span>
+          <h1 className="mt-1 font-display text-3xl font-normal text-navy sm:text-4xl">
+            Firm <span className="font-display-italic text-gold">Overview</span>
+          </h1>
           <p className="mt-1 text-sm text-slate-light">
             A real-time view of your intake pipeline and studio health.
           </p>
         </div>
         <Link
           href="/dashboard/inquiries?status=new"
-          className="inline-flex h-9 items-center gap-1.5 rounded-md bg-navy px-4 text-sm font-semibold text-ivory transition-colors hover:bg-navy-700"
+          className="inline-flex h-10 items-center gap-2 rounded-full bg-navy px-5 text-xs font-semibold uppercase tracking-[0.12em] text-ivory transition-colors hover:bg-navy-800"
         >
           Review new inquiries
-          <ArrowUpRight className="h-4 w-4" />
+          <ArrowUpRight className="h-3.5 w-3.5 text-gold" />
         </Link>
       </div>
 

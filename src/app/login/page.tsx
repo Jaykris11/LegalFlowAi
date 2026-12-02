@@ -43,57 +43,57 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-ivory px-4">
+    <div className="flex min-h-screen items-center justify-center bg-ivory px-4 py-12">
       <div className="w-full max-w-md">
-        <div className="rounded-xl border border-border bg-card p-7 shadow-sm">
-          <div className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-md bg-navy text-gold">
-              <ShieldCheck className="h-4 w-4" />
+        <div className="rounded-[2rem] border border-border bg-card p-8 shadow-[0_20px_50px_rgba(14,28,43,0.06)]">
+          <div className="flex items-center gap-3">
+            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-navy text-gold">
+              <ShieldCheck className="h-4.5 w-4.5" />
             </span>
             <div className="leading-none">
-              <h1 className="font-display text-lg font-semibold text-navy">LegalFlow AI</h1>
-              <p className="text-[10px] uppercase tracking-[0.2em] text-slate-light">
+              <h1 className="font-display text-xl font-semibold text-navy">LegalFlow AI</h1>
+              <p className="mt-0.5 text-[10px] uppercase tracking-[0.2em] text-slate-light">
                 Sterling &amp; Associates
               </p>
             </div>
           </div>
 
-          <p className="mt-3 text-sm text-slate">
+          <p className="mt-4 text-sm text-slate">
             Sign in to the admin console or your client portal.
           </p>
 
-          <form onSubmit={onSubmit} className="mt-5 space-y-3">
+          <form onSubmit={onSubmit} className="mt-6 space-y-3.5">
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate">Email address</label>
+              <label className="mb-1.5 block text-xs font-medium text-slate">Email address</label>
               <input
                 type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@firm.com"
-                className="h-10 w-full rounded-md border border-border bg-white px-3 text-sm text-navy focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/25"
+                className="h-11 w-full rounded-xl border border-border bg-white px-3.5 text-sm text-navy focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/25"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate">Password</label>
+              <label className="mb-1.5 block text-xs font-medium text-slate">Password</label>
               <input
                 type="password"
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="h-10 w-full rounded-md border border-border bg-white px-3 text-sm text-navy focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/25"
+                className="h-11 w-full rounded-xl border border-border bg-white px-3.5 text-sm text-navy focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/25"
               />
             </div>
 
             {error && (
-              <p className="rounded-md bg-red-50 px-3 py-2 text-xs text-red-700">{error}</p>
+              <p className="rounded-xl bg-red-50 px-3.5 py-2 text-xs text-red-700">{error}</p>
             )}
 
             <button
               type="submit"
               disabled={loading}
-              className="flex w-full items-center justify-center gap-2 rounded-md bg-navy px-4 py-2.5 text-sm font-semibold text-ivory transition-colors hover:bg-navy-700 disabled:opacity-60"
+              className="flex h-11 w-full items-center justify-center gap-2 rounded-full bg-navy px-5 text-sm font-semibold text-ivory transition-colors hover:bg-navy-800 disabled:opacity-60"
             >
               {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <KeyRound className="h-4 w-4" />}
               Sign in

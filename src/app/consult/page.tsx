@@ -2,18 +2,26 @@
 
 import * as React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import {
   CalendarDays,
   Clock3,
   CheckCircle2,
+  Video,
+  Phone,
+  MapPin,
+  ShieldCheck,
+  ArrowRight,
+  Star,
 } from "lucide-react";
 import { useStore } from "@/lib/store/store-provider";
 import { bookPublicConsultation } from "@/app/actions";
 import { SiteShell } from "@/components/site/site-shell";
-import { Button } from "@/components/ui/button";
-import { Input, Textarea, Field, Select } from "@/components/ui/input";
+import { Input, Textarea, Field } from "@/components/ui/input";
 import { staffProfiles, practiceAreas } from "@/lib/data/seed";
+import { attorneyPortraits, editorialImages } from "@/lib/data/site";
 import { useNow } from "@/lib/use-now";
+import { cn } from "@/lib/utils";
 import type { PracticeAreaSlug } from "@/lib/types";
 
 const toDate = (d: Date) => d.toISOString().slice(0, 10);
@@ -37,9 +45,23 @@ function buildSlots(start: Date): string[] {
       t = new Date(t.getTime() + 60 * 60 * 1000);
     }
   }
-  // Deduplicate by date
   return Array.from(new Set(slots));
 }
+
+const timeSlots = [
+  { value: "09:00", label: "9:00 AM" },
+  { value: "10:00", label: "10:00 AM" },
+  { value: "11:00", label: "11:00 AM" },
+  { value: "13:00", label: "1:00 PM" },
+  { value: "14:00", label: "2:00 PM" },
+  { value: "15:00", label: "3:00 PM" },
+];
+
+const locations = [
+  { value: "Video Call", label: "Video Call", icon: Video },
+  { value: "Phone Call", label: "Phone Call", icon: Phone },
+  { value: "In Person — San Francisco", label: "San Francisco Office", icon: MapPin },
+];
 
 export default function ConsultPage() {
   const { createConsultation, consultations } = useStore();
@@ -64,25 +86,43 @@ export default function ConsultPage() {
     () => (now ? buildSlots(new Date(now)) : []),
     [now],
   );
-  const set = (k: string) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
-    setForm((f) => ({ ...f, [k]: e.target.value }));
+  const set =
+    (k: string) =>
+    (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
+      setForm((f) => ({ ...f, [k]: e.target.value }));
 
-  // Check whether the chosen date is already fully booked
+  const attorneys = React.useMemo(
+    () => staffProfiles.filter((s) => s.role === "attorney" || s.role === "owner"),
+    [],
+  );
+
+  const selectedAttorney = React.useMemo(
+    () => attorneys.find((a) => a.id === form.attorneyId) ?? attorneys[0],
+    [attorneys, form.attorneyId],
+  );
+
   const chosenConsultations = React.useMemo(() => {
     if (!form.date) return [];
-    return consultations?.filter((c) => new Date(c.scheduledAt).getDate() === new Date(form.date).getDate() &&
-      new Date(c.scheduledAt).getMonth() === new Date(form.date).getMonth() &&
-      new Date(c.scheduledAt).getFullYear() === new Date(form.date).getFullYear()) ?? [];
+    return (
+      consultations?.filter(
+        (c) =>
+          new Date(c.scheduledAt).getDate() === new Date(form.date).getDate() &&
+          new Date(c.scheduledAt).getMonth() === new Date(form.date).getMonth() &&
+          new Date(c.scheduledAt).getFullYear() === new Date(form.date).getFullYear(),
+      ) ?? []
+    );
   }, [form.date, consultations]);
 
-  // Minimum selectable date (tomorrow), derived from the client clock.
   const minDate = now ? toDate(new Date(now + 86400000)) : "";
 
   const validate = () => {
     const e: Record<string, string> = {};
     if (!form.name.trim()) e.name = "Enter your name.";
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) e.email = "Enter a valid email.";
-    if (!/^\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}$/.test(form.phone.replace(/[^\d]/g, "")) && form.phone.replace(/\D/g, "").length !== 10)
+    if (
+      !/^\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}$/.test(form.phone.replace(/[^\d]/g, "")) &&
+      form.phone.replace(/\D/g, "").length !== 10
+    )
       e.phone = "Enter a valid phone number.";
     if (!form.date) {
       e.date = "Select a preferred date.";
@@ -119,7 +159,6 @@ export default function ConsultPage() {
     if (res.ok && res.id) {
       setConsultationId(res.id);
     } else {
-      // fallback: local demo record so flow still completes in non-production/demo
       const con = createConsultation(payload);
       setConsultationId(con.id);
       if (!res.ok) setSubmitError("Saved locally. Live booking will sync when the server is reachable.");
@@ -132,143 +171,433 @@ export default function ConsultPage() {
 
   return (
     <SiteShell>
-      <section className="border-b border-border bg-ivory py-14">
-        <div className="container-lf max-w-3xl">
-          <span className="eyebrow">Book a Consultation</span>
-          <h1 className="mt-3 text-4xl font-semibold text-navy sm:text-5xl">
-            Schedule your confidential consultation
-          </h1>
-          <p className="mt-5 text-lg leading-relaxed text-slate">
-            Choose a time that works for you. Our team will confirm and prepare.
-            This is a demonstration form — no real appointment is created.
-          </p>
+      {/* Editorial Top Header */}
+      <section className="border-b border-border bg-ivory pt-12 pb-10 lg:pt-16 lg:pb-12">
+        <div className="container-lf">
+          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+            <div className="max-w-2xl">
+              <span className="eyebrow-pill">Private Booking · 45 Minutes</span>
+              <h1 className="mt-4 font-display text-4xl font-normal leading-[1.04] text-navy sm:text-5xl lg:text-6xl">
+                Reserve your{" "}
+                <span className="font-display-italic text-gold">confidential</span>{" "}
+                consultation.
+              </h1>
+            </div>
+            <p className="max-w-md text-sm leading-relaxed text-slate">
+              Select your matter, preferred counsel, and time below. This is a
+              demonstration booking experience — no real calendar invitation is
+              dispatched.
+            </p>
+          </div>
         </div>
       </section>
 
-      <section className="py-14">
-        <div className="container-lf max-w-3xl">
+      <section className="py-12 lg:py-16">
+        <div className="container-lf">
           {step === "done" ? (
-            <div className="rounded-2xl border border-success/30 bg-success/5 p-10 text-center">
-              <CheckCircle2 className="mx-auto h-14 w-14 text-success" />
-              <h2 className="mt-4 font-display text-3xl font-semibold text-navy">
-                Consultation requested
+            <div className="mx-auto max-w-2xl rounded-[2rem] border border-border bg-card p-8 text-center shadow-[0_20px_50px_rgba(14,28,43,0.06)] sm:p-12">
+              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-success/10 text-success">
+                <CheckCircle2 className="h-8 w-8" />
+              </div>
+              <span className="mt-5 inline-block text-[11px] font-semibold uppercase tracking-[0.2em] text-gold">
+                Request Confirmed
+              </span>
+              <h2 className="mt-2 font-display text-4xl font-normal text-navy">
+                Your session is{" "}
+                <span className="font-display-italic">reserved.</span>
               </h2>
-              <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-slate">
-                Your request has been recorded. Our intake team will confirm
-                your consultation with {attorneyName || "our team"} shortly. This is a demo — no calendar
-                invitation or notification is sent.
+              <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-slate">
+                Our intake team will confirm your private consultation with{" "}
+                <span className="font-semibold text-navy">
+                  {attorneyName || "our team"}
+                </span>{" "}
+                shortly.
               </p>
+
               {consultationId && (
-                <p className="mt-1 font-mono text-xs tracking-wide text-slate-light">
-                  Reference {consultationId.slice(0, 8).toUpperCase()}
+                <p className="mt-3 inline-block rounded-full border border-border bg-ivory px-3.5 py-1 font-mono text-xs tracking-wider text-slate">
+                  REF · {consultationId.slice(0, 8).toUpperCase()}
                 </p>
               )}
-              {submitError && <p className="mt-3 text-xs text-amber-700">{submitError}</p>}
-              <div className="mt-6 inline-flex items-center gap-2 rounded-lg border border-border bg-card px-4 py-3 text-sm text-navy">
-                <CalendarDays className="h-4 w-4 text-gold" />
-                {selectedDateObj?.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" })}
-                {" · "}
-                {selectedDateObj?.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}
+              {submitError && (
+                <p className="mt-3 text-xs text-warning">{submitError}</p>
+              )}
+
+              <div className="mt-7 flex flex-col items-center justify-center gap-3 rounded-2xl border border-border bg-ivory/60 p-5 sm:flex-row sm:gap-6">
+                <div className="flex items-center gap-2 text-sm font-medium text-navy">
+                  <CalendarDays className="h-4 w-4 text-gold" />
+                  {selectedDateObj?.toLocaleDateString("en-US", {
+                    weekday: "long",
+                    month: "long",
+                    day: "numeric",
+                    year: "numeric",
+                  })}
+                </div>
+                <div className="flex items-center gap-2 text-sm font-medium text-navy">
+                  <Clock3 className="h-4 w-4 text-gold" />
+                  {selectedDateObj?.toLocaleTimeString("en-US", {
+                    hour: "numeric",
+                    minute: "2-digit",
+                  })}
+                </div>
               </div>
-              <div className="mt-8 flex justify-center gap-3">
-                <Link
-                  href="/consult"
-                  className="inline-flex h-10 items-center rounded-md bg-navy px-5 text-sm font-semibold text-ivory"
+
+              <div className="mt-8 flex flex-wrap justify-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setStep("form")}
+                  className="inline-flex h-11 items-center rounded-full bg-navy px-6 text-sm font-semibold text-ivory transition-colors hover:bg-navy-800"
                 >
-                  Book another
-                </Link>
+                  Book Another Session
+                </button>
                 <Link
                   href="/practice-areas"
-                  className="inline-flex h-10 items-center rounded-md border border-border px-5 text-sm font-semibold text-navy hover:bg-ivory"
+                  className="inline-flex h-11 items-center rounded-full border border-border bg-white px-6 text-sm font-semibold text-navy transition-colors hover:border-gold"
                 >
-                  Practice areas
+                  Explore Practice Areas
                 </Link>
               </div>
             </div>
           ) : (
-            <form onSubmit={onSubmit} className="space-y-6 rounded-2xl border border-border bg-card p-7 lg:p-9">
-              <div className="grid gap-5 sm:grid-cols-2">
-                <Field label="Full name" htmlFor="name" required error={errors.name}>
-                  <Input id="name" value={form.name} onChange={set("name")} placeholder="Jordan Whitfield" />
-                </Field>
-                <Field label="Email" htmlFor="email" required error={errors.email}>
-                  <Input id="email" type="email" value={form.email} onChange={set("email")} placeholder="you@example.com" />
-                </Field>
-                <Field label="Phone" htmlFor="phone" required error={errors.phone}>
-                  <Input id="phone" value={form.phone} onChange={set("phone")} placeholder="(415) 555-0123" />
-                </Field>
-                <Field label="Location">
-                  <Select value={form.location} onChange={set("location")}>
-                    <option>Video Call</option>
-                    <option>Phone Call</option>
-                    <option>In Person — San Francisco</option>
-                  </Select>
-                </Field>
-              </div>
-
-              <div className="grid gap-5 sm:grid-cols-2">
-                <Field label="Practice area">
-                  <Select value={form.practiceArea} onChange={set("practiceArea")}>
-                    {practiceAreas.map((pa) => (
-                      <option key={pa.slug} value={pa.slug}>
-                        {pa.name}
-                      </option>
-                    ))}
-                  </Select>
-                </Field>
-                <Field label="Attorney">
-                  <Select value={form.attorneyId} onChange={set("attorneyId")}>
-                    {staffProfiles.filter((s) => s.role === "attorney" || s.role === "owner").map((s) => (
-                      <option key={s.id} value={s.id}>{s.name} — {s.title}</option>
-                    ))}
-                  </Select>
-                </Field>
-              </div>
-
-              <div className="grid gap-5 sm:grid-cols-2">
-                <Field label="Preferred date" htmlFor="date" required error={errors.date}>
-                  <input
-                    id="date"
-                    type="date"
-                    min={minDate}
-                    value={form.date}
-                    onChange={set("date")}
-                    className="h-10 w-full rounded-md border border-border bg-white px-3 text-sm text-navy"
+            <div className="grid items-start gap-8 lg:grid-cols-12">
+              {/* Left Column: Sanctuary Visual + Selected Attorney */}
+              <aside className="space-y-6 lg:sticky lg:top-28 lg:col-span-5">
+                <div className="relative h-72 overflow-hidden rounded-[1.75rem] bg-navy shadow-md">
+                  <Image
+                    src={editorialImages.consultation}
+                    alt="Sterling & Associates consultation suite"
+                    fill
+                    className="object-cover"
                   />
-                </Field>
-                <Field label="Preferred time">
-                  <Select value={form.time} onChange={set("time")}>
-                    <option value="09:00">9:00 AM</option>
-                    <option value="10:00">10:00 AM</option>
-                    <option value="11:00">11:00 AM</option>
-                    <option value="13:00">1:00 PM</option>
-                    <option value="14:00">2:00 PM</option>
-                    <option value="15:00">3:00 PM</option>
-                  </Select>
-                </Field>
-              </div>
+                  <div className="absolute inset-0 bg-gradient-to-t from-navy/90 via-navy/30 to-transparent" />
+                  <div className="relative z-10 flex h-full flex-col justify-between p-6 text-ivory">
+                    <span className="w-fit rounded-full border border-white/25 bg-white/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] backdrop-blur-md">
+                      Sanctuary Experience
+                    </span>
+                    <div>
+                      <p className="font-display text-2xl font-normal">
+                        Unrushed, private{" "}
+                        <span className="font-display-italic text-gold">
+                          legal clarity.
+                        </span>
+                      </p>
+                      <div className="mt-3 flex flex-wrap gap-3 text-xs text-ivory/80">
+                        <span className="flex items-center gap-1.5">
+                          <Clock3 className="h-3.5 w-3.5 text-gold" /> 45 Min
+                        </span>
+                        <span className="flex items-center gap-1.5">
+                          <ShieldCheck className="h-3.5 w-3.5 text-gold" />{" "}
+                          Strictly Confidential
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
 
-              {form.date && chosenConsultations.length > 0 && (
-                <p className="flex items-center gap-2 rounded-lg bg-warning/10 px-3 py-2 text-xs text-warning">
-                  <CalendarDays className="h-4 w-4" />
-                  Some slots on this date may be limited. Our team will confirm availability.
-                </p>
-              )}
+                {selectedAttorney && (
+                  <div className="rounded-[1.75rem] border border-border bg-card p-6 shadow-xs">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-gold">
+                      Selected Counsel
+                    </p>
+                    <div className="mt-4 flex items-center gap-4">
+                      {attorneyPortraits[selectedAttorney.id] ? (
+                        <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl bg-ivory-dim">
+                          <Image
+                            src={attorneyPortraits[selectedAttorney.id]}
+                            alt={selectedAttorney.name}
+                            fill
+                            className="object-cover object-top"
+                          />
+                        </div>
+                      ) : (
+                        <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-navy font-display text-xl text-gold">
+                          {selectedAttorney.name[0]}
+                        </div>
+                      )}
+                      <div>
+                        <h3 className="font-display text-2xl font-medium text-navy">
+                          {selectedAttorney.name}
+                        </h3>
+                        <p className="text-xs font-medium text-slate-light">
+                          {selectedAttorney.title}
+                        </p>
+                        {selectedAttorney.barNumber && (
+                          <p className="mt-1 flex items-center gap-1 text-[11px] text-slate">
+                            <Star className="h-3 w-3 fill-gold text-gold" />
+                            Bar No. {selectedAttorney.barNumber}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                    <p className="mt-4 text-sm leading-relaxed text-slate">
+                      {selectedAttorney.bio}
+                    </p>
+                  </div>
+                )}
+              </aside>
 
-              <Field label="Notes (optional)">
-                <Textarea value={form.notes} onChange={set("notes")} placeholder="Anything we should know before your consultation?" />
-              </Field>
+              {/* Right Column: Interactive Booking Form */}
+              <form
+                onSubmit={onSubmit}
+                className="space-y-8 rounded-[2rem] border border-border bg-card p-6 shadow-[0_12px_40px_rgba(14,28,43,0.04)] sm:p-9 lg:col-span-7"
+              >
+                {/* 01 Practice Area */}
+                <div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold uppercase tracking-[0.18em] text-gold">
+                      01 · Legal Matter
+                    </span>
+                    <span className="text-xs text-slate-light">
+                      Select one
+                    </span>
+                  </div>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {practiceAreas.map((pa) => {
+                      const active = form.practiceArea === pa.slug;
+                      return (
+                        <button
+                          key={pa.slug}
+                          type="button"
+                          onClick={() =>
+                            setForm((f) => ({ ...f, practiceArea: pa.slug }))
+                          }
+                          className={cn(
+                            "rounded-full border px-4 py-2 text-xs font-medium transition-all",
+                            active
+                              ? "border-navy bg-navy text-ivory shadow-xs"
+                              : "border-border bg-ivory/60 text-slate hover:border-gold/60 hover:text-navy",
+                          )}
+                        >
+                          {pa.name}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
 
-              <div className="flex flex-col gap-3 border-t border-border pt-5 sm:flex-row sm:items-center sm:justify-between">
-                <p className="flex items-start gap-2 text-xs text-slate-light">
-                  <Clock3 className="mt-0.5 h-4 w-4 shrink-0" />
-                  Consultation typically lasts about 45 minutes.
-                </p>
-                <Button type="submit" size="lg" disabled={submitting}>
-                  {submitting ? "Submitting…" : "Confirm Consultation Request"}
-                </Button>
-              </div>
-            </form>
+                {/* 02 Select Attorney */}
+                <div className="border-t border-border pt-6">
+                  <span className="text-xs font-semibold uppercase tracking-[0.18em] text-gold">
+                    02 · Preferred Attorney
+                  </span>
+                  <div className="mt-3 grid gap-3 sm:grid-cols-3">
+                    {attorneys.map((att) => {
+                      const active = form.attorneyId === att.id;
+                      const portrait = attorneyPortraits[att.id];
+                      return (
+                        <button
+                          key={att.id}
+                          type="button"
+                          onClick={() =>
+                            setForm((f) => ({ ...f, attorneyId: att.id }))
+                          }
+                          className={cn(
+                            "flex items-center gap-3 rounded-2xl border p-3 text-left transition-all",
+                            active
+                              ? "border-navy bg-navy text-ivory shadow-sm"
+                              : "border-border bg-ivory/40 text-navy hover:border-gold/60",
+                          )}
+                        >
+                          {portrait ? (
+                            <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-full">
+                              <Image
+                                src={portrait}
+                                alt={att.name}
+                                fill
+                                className="object-cover object-top"
+                              />
+                            </div>
+                          ) : (
+                            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gold/20 text-xs font-semibold text-gold">
+                              {att.name[0]}
+                            </span>
+                          )}
+                          <div className="min-w-0">
+                            <p className="truncate text-xs font-semibold">
+                              {att.name}
+                            </p>
+                            <p
+                              className={cn(
+                                "truncate text-[11px]",
+                                active ? "text-ivory/70" : "text-slate-light",
+                              )}
+                            >
+                              {att.title}
+                            </p>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* 03 Format, Date & Time */}
+                <div className="space-y-5 border-t border-border pt-6">
+                  <span className="block text-xs font-semibold uppercase tracking-[0.18em] text-gold">
+                    03 · Format, Date &amp; Time
+                  </span>
+
+                  <div className="grid gap-2.5 sm:grid-cols-3">
+                    {locations.map((loc) => {
+                      const active = form.location === loc.value;
+                      const Icon = loc.icon;
+                      return (
+                        <button
+                          key={loc.value}
+                          type="button"
+                          onClick={() =>
+                            setForm((f) => ({ ...f, location: loc.value }))
+                          }
+                          className={cn(
+                            "flex items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-medium transition-all",
+                            active
+                              ? "border-navy bg-navy text-ivory"
+                              : "border-border bg-white text-slate hover:border-gold/60 hover:text-navy",
+                          )}
+                        >
+                          <Icon className="h-3.5 w-3.5" />
+                          {loc.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div className="grid gap-5 sm:grid-cols-2">
+                    <Field
+                      label="Preferred date"
+                      htmlFor="date"
+                      required
+                      error={errors.date}
+                    >
+                      <input
+                        id="date"
+                        type="date"
+                        min={minDate}
+                        value={form.date}
+                        onChange={set("date")}
+                        className="h-11 w-full rounded-xl border border-border bg-white px-3.5 text-sm text-navy focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/25"
+                      />
+                    </Field>
+
+                    <div>
+                      <label className="mb-1.5 block text-sm font-medium text-navy">
+                        Preferred time
+                      </label>
+                      <div className="grid grid-cols-3 gap-2">
+                        {timeSlots.map((slot) => {
+                          const active = form.time === slot.value;
+                          return (
+                            <button
+                              key={slot.value}
+                              type="button"
+                              onClick={() =>
+                                setForm((f) => ({ ...f, time: slot.value }))
+                              }
+                              className={cn(
+                                "rounded-xl border py-2 text-xs font-medium transition-all",
+                                active
+                                  ? "border-navy bg-navy text-ivory"
+                                  : "border-border bg-white text-slate hover:border-gold/60 hover:text-navy",
+                              )}
+                            >
+                              {slot.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+
+                  {form.date && chosenConsultations.length > 0 && (
+                    <p className="flex items-center gap-2 rounded-xl bg-warning/10 px-3.5 py-2.5 text-xs text-warning">
+                      <CalendarDays className="h-4 w-4 shrink-0" />
+                      Some slots on this date may be limited. Our team will
+                      confirm availability.
+                    </p>
+                  )}
+                </div>
+
+                {/* 04 Your Details */}
+                <div className="space-y-4 border-t border-border pt-6">
+                  <span className="block text-xs font-semibold uppercase tracking-[0.18em] text-gold">
+                    04 · Your Contact Details
+                  </span>
+
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <Field
+                      label="Full name"
+                      htmlFor="name"
+                      required
+                      error={errors.name}
+                    >
+                      <Input
+                        id="name"
+                        value={form.name}
+                        onChange={set("name")}
+                        placeholder="Jordan Whitfield"
+                      />
+                    </Field>
+                    <Field
+                      label="Email"
+                      htmlFor="email"
+                      required
+                      error={errors.email}
+                    >
+                      <Input
+                        id="email"
+                        type="email"
+                        value={form.email}
+                        onChange={set("email")}
+                        placeholder="you@example.com"
+                      />
+                    </Field>
+                  </div>
+
+                  <Field
+                    label="Phone number"
+                    htmlFor="phone"
+                    required
+                    error={errors.phone}
+                  >
+                    <Input
+                      id="phone"
+                      value={form.phone}
+                      onChange={set("phone")}
+                      placeholder="(415) 555-0123"
+                    />
+                  </Field>
+
+                  <Field label="Brief context (optional)">
+                    <Textarea
+                      value={form.notes}
+                      onChange={set("notes")}
+                      placeholder="Anything helpful for your attorney to know before your session?"
+                    />
+                  </Field>
+                </div>
+
+                <div className="flex flex-col gap-4 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-between">
+                  <p className="flex items-center gap-2 text-xs text-slate-light">
+                    <ShieldCheck className="h-4 w-4 shrink-0 text-gold" />
+                    Protected &amp; confidential · 45-minute session
+                  </p>
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    className="group inline-flex h-12 items-center justify-center gap-3 rounded-full bg-navy pl-6 pr-2 text-sm font-semibold text-ivory shadow-md transition-all hover:bg-navy-800 disabled:opacity-50"
+                  >
+                    <span>
+                      {submitting
+                        ? "Submitting Request…"
+                        : "Confirm Consultation"}
+                    </span>
+                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gold text-navy transition-transform group-hover:scale-105">
+                      <ArrowRight className="h-4 w-4" />
+                    </span>
+                  </button>
+                </div>
+              </form>
+            </div>
           )}
         </div>
       </section>

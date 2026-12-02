@@ -94,3 +94,15 @@ export const practiceAreaIcons: PracticeAreaIconMap = {
   "domestic-violence": "shield",
   general: "scale",
 };
+
+export const editorialImages = {
+  hero: "/images/hero-sanctuary.jpg",
+  consultation: "/images/practice-consultation.jpg",
+  mediation: "/images/practice-mediation.jpg",
+} as const;
+
+export const attorneyPortraits: Record<string, string> = {
+  stf_victoria: "/images/attorney-victoria.jpg",
+  stf_marcus: "/images/attorney-marcus.jpg",
+  stf_alana: "/images/attorney-alana.jpg",
+};

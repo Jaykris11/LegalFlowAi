@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import {
   ShieldCheck,
   HeartHandshake,
@@ -8,6 +9,7 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { SiteShell } from "@/components/site/site-shell";
+import { editorialImages } from "@/lib/data/site";
 
 export const metadata: Metadata = {
   title: "About Us",
@@ -41,17 +43,29 @@ const principles = [
 export default function AboutPage() {
   return (
     <SiteShell>
-      <section className="border-b border-border bg-ivory py-20">
-        <div className="container-lf max-w-3xl">
-          <span className="eyebrow">About the Firm</span>
-          <h1 className="mt-3 text-4xl font-semibold text-navy sm:text-5xl">
-            Family law with a human touch
-          </h1>
-          <p className="mt-5 text-lg leading-relaxed text-slate">
-            Sterling &amp; Associates was founded in 1998 on a simple belief:
-            family matters deserve both sharp legal strategy and genuine
-            compassion.
-          </p>
+      <section className="border-b border-border bg-ivory pt-14 pb-12 lg:pt-20 lg:pb-16">
+        <div className="container-lf grid items-center gap-10 lg:grid-cols-12">
+          <div className="lg:col-span-7">
+            <span className="eyebrow-pill">About the Firm</span>
+            <h1 className="mt-4 font-display text-4xl font-normal leading-[1.04] text-navy sm:text-5xl lg:text-6xl">
+              Family law with a{" "}
+              <span className="font-display-italic text-gold">human</span>{" "}
+              touch.
+            </h1>
+            <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate sm:text-lg">
+              Sterling &amp; Associates was founded in 1998 on a simple belief:
+              family matters deserve both sharp legal strategy and genuine
+              compassion.
+            </p>
+          </div>
+          <div className="relative h-64 overflow-hidden rounded-[1.75rem] shadow-md lg:col-span-5 lg:h-72">
+            <Image
+              src={editorialImages.mediation}
+              alt="Sterling & Associates courtyard sanctuary"
+              fill
+              className="object-cover"
+            />
+          </div>
         </div>
       </section>
 

@@ -66,13 +66,15 @@ export function DashboardSidebar({
         )}
       >
         <div className="flex h-16 items-center justify-between border-b border-ivory/10 px-5">
-          <div className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-md bg-gold text-navy">
+          <div className="flex items-center gap-3">
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gold text-navy shadow-sm">
               <ShieldCheck className="h-4 w-4" />
             </span>
             <div className="leading-none">
-              <p className="font-display text-sm font-semibold">Sterling</p>
-              <p className="text-[9px] uppercase tracking-[0.2em] text-ivory/50">
+              <p className="font-display text-base font-semibold tracking-tight">
+                Sterling <span className="font-display-italic font-normal text-gold">&amp;</span> Co.
+              </p>
+              <p className="mt-0.5 text-[9px] uppercase tracking-[0.22em] text-ivory/50">
                 Admin Console
               </p>
             </div>
@@ -82,7 +84,7 @@ export function DashboardSidebar({
           </button>
         </div>
 
-        <nav className="flex-1 space-y-0.5 overflow-y-auto px-3 py-4">
+        <nav className="flex-1 space-y-1 overflow-y-auto px-3.5 py-4">
           {allowed.map((i) => {
             const active = pathname === i.href;
             return (
@@ -91,9 +93,9 @@ export function DashboardSidebar({
                 href={i.href}
                 onClick={onClose}
                 className={cn(
-                  "flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium transition-colors",
+                  "flex items-center gap-2.5 rounded-full px-3.5 py-2 text-[13px] font-medium transition-all",
                   active
-                    ? "bg-gold/15 text-gold"
+                    ? "bg-gold/15 text-gold shadow-xs ring-1 ring-gold/25"
                     : "text-ivory/70 hover:bg-ivory/5 hover:text-ivory",
                 )}
               >
@@ -135,7 +137,7 @@ export function DashboardSidebar({
           </div>
           <Link
             href="/"
-            className="mt-2 flex items-center justify-center rounded-md border border-ivory/15 px-3 py-1.5 text-[11px] font-medium text-ivory/70 hover:bg-ivory/5 hover:text-gold"
+            className="mt-2 flex items-center justify-center rounded-full border border-ivory/15 px-3 py-1.5 text-[11px] font-medium text-ivory/70 transition-colors hover:bg-ivory/5 hover:text-gold"
           >
             ← Back to site
           </Link>
@@ -152,42 +154,47 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
 
   const signInGate = (
     <div className="flex min-h-screen items-center justify-center bg-ivory px-4">
-      <div className="w-full max-w-sm rounded-xl border border-border bg-card p-7 shadow-sm">
-        <div className="flex items-center gap-2.5">
-          <span className="flex h-9 w-9 items-center justify-center rounded-md bg-navy text-gold">
+      <div className="w-full max-w-sm rounded-[2rem] border border-border bg-card p-8 shadow-[0_20px_50px_rgba(14,28,43,0.06)]">
+        <div className="flex items-center gap-3">
+          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-navy text-gold">
             <KeyRound className="h-4 w-4" />
           </span>
-          <h1 className="font-display text-lg font-semibold text-navy">
-            Admin Console
-          </h1>
+          <div>
+            <h1 className="font-display text-xl font-semibold text-navy">
+              Admin Console
+            </h1>
+            <p className="text-[10px] uppercase tracking-[0.2em] text-slate-light">
+              Sterling &amp; Associates
+            </p>
+          </div>
         </div>
-        <p className="mt-3 text-sm text-slate">
+        <p className="mt-4 text-sm text-slate">
           Sign in to manage inquiries, consultations, and clients. This is a
           demo — no real credentials are required.
         </p>
 
-        <div className="mt-5 space-y-2">
+        <div className="mt-6 space-y-2.5">
           <button
             onClick={() => signIn("demo@legalflow.ai", "owner")}
-            className="w-full rounded-md bg-navy px-4 py-2.5 text-sm font-semibold text-ivory transition-colors hover:bg-navy-700"
+            className="h-10 w-full rounded-full bg-navy px-4 text-sm font-semibold text-ivory transition-colors hover:bg-navy-800"
           >
             Sign in as Owner
           </button>
           <button
             onClick={() => signIn("attorney@legalflow.ai", "attorney")}
-            className="w-full rounded-md border border-border px-4 py-2.5 text-sm font-semibold text-navy transition-colors hover:bg-ivory"
+            className="h-10 w-full rounded-full border border-border px-4 text-sm font-semibold text-navy transition-colors hover:border-gold/60 hover:bg-ivory"
           >
             Sign in as Attorney
           </button>
           <button
             onClick={() => signIn("reception@legalflow.ai", "receptionist")}
-            className="w-full rounded-md border border-border px-4 py-2.5 text-sm font-semibold text-navy transition-colors hover:bg-ivory"
+            className="h-10 w-full rounded-full border border-border px-4 text-sm font-semibold text-navy transition-colors hover:border-gold/60 hover:bg-ivory"
           >
             Sign in as Receptionist
           </button>
         </div>
 
-        <div className="mt-6 flex items-center gap-2 rounded-lg bg-warning/10 px-3 py-2 text-[11px] leading-snug text-[#7a5a1f]">
+        <div className="mt-6 flex items-center gap-2 rounded-2xl bg-warning/10 px-3.5 py-2.5 text-[11px] leading-snug text-[#7a5a1f]">
           <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
           Demo access only. Never enter real credentials or confidential data.
         </div>
@@ -201,7 +208,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
     <div className="min-h-screen bg-ivory">
       <DashboardSidebar open={open} onClose={() => setOpen(false)} />
       <div className="lg:pl-64">
-        <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-border bg-ivory/90 px-4 backdrop-blur lg:px-8">
+        <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-border/80 bg-ivory/85 px-4 backdrop-blur-xl lg:px-8">
           <div className="flex items-center gap-3">
             <button
               className="rounded p-1.5 text-slate hover:bg-navy/5 lg:hidden"

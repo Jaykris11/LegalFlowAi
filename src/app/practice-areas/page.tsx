@@ -22,13 +22,15 @@ export const metadata: Metadata = {
 export default function PracticeAreasPage() {
   return (
     <SiteShell>
-      <section className="border-b border-border bg-ivory py-20">
+      <section className="border-b border-border bg-ivory pt-14 pb-12 lg:pt-20 lg:pb-16">
         <div className="container-lf max-w-3xl">
-          <span className="eyebrow">Practice Areas</span>
-          <h1 className="mt-3 text-4xl font-semibold text-navy sm:text-5xl">
-            Legal support built around your family&apos;s needs
+          <span className="eyebrow-pill">Practice Areas</span>
+          <h1 className="mt-4 font-display text-4xl font-normal leading-[1.04] text-navy sm:text-5xl lg:text-6xl">
+            Legal counsel{" "}
+            <span className="font-display-italic text-gold">built</span> around
+            your family&apos;s needs.
           </h1>
-          <p className="mt-5 text-lg leading-relaxed text-slate">
+          <p className="mt-5 text-base leading-relaxed text-slate sm:text-lg">
             Every family matter is different. Our attorneys bring deep
             experience and a compassionate approach to the full range of family
             law.
@@ -46,17 +48,17 @@ export default function PracticeAreasPage() {
                 <Link
                   key={pa.slug}
                   href={`/practice-areas/${pa.slug}`}
-                  className="group flex flex-col rounded-xl border border-border bg-card p-7 transition-all duration-300 hover:-translate-y-0.5 hover:border-gold/40 hover:shadow-lg"
+                  className="group flex flex-col rounded-[1.5rem] border border-border bg-card p-7 transition-all duration-300 hover:-translate-y-1 hover:border-gold/50 hover:shadow-xl"
                 >
                   <div className="flex items-start gap-4">
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-navy/5">
-                      <Icon className="h-6 w-6" />
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-navy/5 text-navy transition-colors group-hover:bg-navy group-hover:text-gold">
+                      <Icon className="h-5 w-5" />
                     </div>
                     <div>
-                      <div className="text-xs font-semibold uppercase tracking-wider text-gold">
+                      <div className="text-[10px] font-semibold uppercase tracking-[0.2em] text-gold">
                         {String(i + 1).padStart(2, "0")}
                       </div>
-                      <h2 className="font-display text-xl font-semibold text-navy">
+                      <h2 className="font-display text-2xl font-medium text-navy">
                         {pa.name}
                       </h2>
                     </div>
@@ -64,8 +66,8 @@ export default function PracticeAreasPage() {
                   <p className="mt-4 flex-1 text-sm leading-relaxed text-slate-light">
                     {pa.tagline}
                   </p>
-                  <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-navy">
-                    Read more
+                  <span className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-navy group-hover:text-gold">
+                    Explore practice area
                     <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
                   </span>
                 </Link>

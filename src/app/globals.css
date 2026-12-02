@@ -6,25 +6,25 @@
    ============================================================ */
 
 :root {
-  /* Core palette */
-  --navy: #0b1f3a;
-  --navy-800: #12294a;
-  --navy-700: #1b3a63;
-  --ivory: #f7f3ec;
-  --ivory-dim: #efe9df;
-  --gold: #c9a96a;
-  --gold-soft: #d9c191;
-  --slate: #4a5568;
-  --slate-light: #718096;
-  --sage: #8a9a8b;
-  --sage-soft: #aebcab;
+  /* Core editorial palette */
+  --navy: #0e1c2b;
+  --navy-800: #16293d;
+  --navy-700: #1f3954;
+  --ivory: #f6f2ea;
+  --ivory-dim: #ede7dc;
+  --gold: #c6a463;
+  --gold-soft: #d7bc87;
+  --slate: #475261;
+  --slate-light: #717d8c;
+  --sage: #6d7c6e;
+  --sage-soft: #9cab9d;
 
   /* Semantic */
   --background: var(--ivory);
   --foreground: var(--navy);
   --card: #ffffff;
-  --border: #e5ded2;
-  --success: #4f7a5b;
+  --border: #e4ddd0;
+  --success: #467354;
   --warning: #b8863b;
   --danger: #a94442;
   --info: #3d6a99;
@@ -52,10 +52,10 @@
   --color-danger: var(--danger);
   --color-info: var(--info);
 
-  --font-display: var(--font-playfair), Georgia, "Times New Roman", serif;
-  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-display-serif), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-jakarta), system-ui, -apple-system, sans-serif;
 
-  --radius: 0.5rem;
+  --radius: 0.75rem;
 }
 
 * {
@@ -101,8 +101,14 @@ body {
 /* Headings default to display serif */
 h1, h2, h3, h4 {
   font-family: var(--font-display);
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.font-display-italic {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 400;
 }
 
 /* ============================================================
@@ -157,11 +163,27 @@ h1, h2, h3, h4 {
 }
 
 .eyebrow {
-  font-size: 0.75rem;
+  font-size: 0.7rem;
   font-weight: 600;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--gold);
+}
+
+.eyebrow-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.72);
+  padding: 0.375rem 0.95rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--navy);
+  backdrop-filter: blur(8px);
 }
 
 .hairline {
@@ -172,7 +194,8 @@ h1, h2, h3, h4 {
 .card-lf {
   background: var(--card);
   border: 1px solid var(--border);
-  border-radius: 0.75rem;
+  border-radius: 1.25rem;
+  box-shadow: 0 2px 12px rgba(14, 28, 43, 0.03);
 }
 
 .gold-underline {
