@@ -32,7 +32,7 @@ export function Reveal({
   children,
   className,
   delay = 0,
-  y = 22,
+  y = 24,
 }: {
   children: React.ReactNode;
   className?: string;
@@ -43,12 +43,35 @@ export function Reveal({
     <motion.div
       initial={{ opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-60px" }}
-      transition={{ duration: 0.65, delay, ease: editorialEase }}
+      viewport={{ once: true, amount: 0.15 }}
+      transition={{ duration: 0.7, delay, ease: editorialEase }}
       className={className}
     >
       {children}
     </motion.div>
+  );
+}
+
+export function MaskedLine({
+  children,
+  className,
+  delay = 0,
+}: {
+  children: React.ReactNode;
+  className?: string;
+  delay?: number;
+}) {
+  return (
+    <span className={cn("block overflow-hidden", className)}>
+      <motion.span
+        className="block"
+        initial={{ y: "105%", opacity: 0 }}
+        animate={{ y: "0%", opacity: 1 }}
+        transition={{ duration: 0.85, delay, ease: editorialEase }}
+      >
+        {children}
+      </motion.span>
+    </span>
   );
 }
 
@@ -63,12 +86,12 @@ export function StaggerGrid({
     <motion.div
       initial="hidden"
       whileInView="visible"
-      viewport={{ once: true, margin: "-50px" }}
+      viewport={{ once: true, amount: 0.12 }}
       variants={{
         hidden: {},
         visible: {
           transition: {
-            staggerChildren: 0.09,
+            staggerChildren: 0.1,
           },
         },
       }}
@@ -89,11 +112,11 @@ export function StaggerItem({
   return (
     <motion.div
       variants={{
-        hidden: { opacity: 0, y: 20 },
+        hidden: { opacity: 0, y: 24 },
         visible: {
           opacity: 1,
           y: 0,
-          transition: { duration: 0.6, ease: editorialEase },
+          transition: { duration: 0.65, ease: editorialEase },
         },
       }}
       className={className}
@@ -111,32 +134,49 @@ export function AnimatedCounter({
   className?: string;
 }) {
   const ref = React.useRef<HTMLSpanElement>(null);
-  const isInView = useInView(ref, { once: true, margin: "-40px" });
-  const match = value.match(/^([^\d]*)([\d,]+)(.*)$/);
+  const isInView = useInView(ref, { once: true, amount: 0.3 });
+  const hasAnimatedRef = React.useRef(false);
+
+  const parsed = React.useMemo(() => {
+    const m = value.match(/^([^\d]*)([\d,]+)(.*)$/);
+    if (!m) return null;
+    return {
+      prefix: m[1],
+      numeric: parseInt(m[2].replace(/,/g, ""), 10),
+      suffix: m[3],
+      hasComma: m[2].includes(","),
+    };
+  }, [value]);
 
   const [display, setDisplay] = React.useState(value);
 
   React.useEffect(() => {
-    if (!isInView || !match) return;
-    const prefix = match[1];
-    const numeric = parseInt(match[2].replace(/,/g, ""), 10);
-    const suffix = match[3];
-    const hasComma = match[2].includes(",");
+    if (!isInView || !parsed || hasAnimatedRef.current) return;
+    hasAnimatedRef.current = true;
 
+    const { prefix, numeric, suffix, hasComma } = parsed;
     const controls = animate(0, numeric, {
-      duration: 1.35,
+      duration: 1.5,
       ease: editorialEase,
       onUpdate(latest) {
         const rounded = Math.round(latest);
-        const formatted = hasComma ? rounded.toLocaleString("en-US") : String(rounded);
+        const formatted = hasComma
+          ? rounded.toLocaleString("en-US")
+          : String(rounded);
+        setDisplay(`${prefix}${formatted}${suffix}`);
+      },
+      onComplete() {
+        const formatted = hasComma
+          ? numeric.toLocaleString("en-US")
+          : String(numeric);
         setDisplay(`${prefix}${formatted}${suffix}`);
       },
     });
     return () => controls.stop();
-  }, [isInView, match]);
+  }, [isInView, parsed]);
 
   return (
-    <span ref={ref} className={cn(className)}>
+    <span ref={ref} className={cn("tabular-nums", className)}>
       {display}
     </span>
   );

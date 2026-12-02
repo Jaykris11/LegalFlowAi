@@ -24,8 +24,10 @@ import {
 } from "@/lib/data/site";
 import { SiteShell } from "@/components/site/site-shell";
 import { HeroAmbientCanvas } from "@/components/motion/hero-ambient-canvas";
+import { OpeningStatement } from "@/components/motion/opening-statement";
 import {
   Reveal,
+  MaskedLine,
   StaggerGrid,
   StaggerItem,
   AnimatedCounter,
@@ -70,6 +72,7 @@ export default function HomePage() {
 
   return (
     <SiteShell>
+      <OpeningStatement />
       {/* 1. Full-Bleed 100vw Hero with Three.js Architectural Equilibrium */}
       <section className="relative flex min-h-[84vh] w-full flex-col justify-between overflow-hidden bg-navy text-ivory">
         <Image
@@ -110,24 +113,23 @@ export default function HomePage() {
           </div>
 
           <div className="my-auto max-w-3xl py-8">
-            <Reveal delay={0.05}>
-              <h1 className="font-display text-5xl font-normal leading-[0.96] tracking-tight text-ivory sm:text-7xl lg:text-[5.25rem]">
+            <h1 className="font-display text-5xl font-normal leading-[0.96] tracking-tight text-ivory sm:text-7xl lg:text-[5.25rem]">
+              <MaskedLine delay={0.1}>
                 Clarity is{" "}
                 <span className="font-display-italic text-gold">
                   not a luxury.
                 </span>
-                <br />
-                It&apos;s home.
-              </h1>
-            </Reveal>
-            <Reveal delay={0.14}>
+              </MaskedLine>
+              <MaskedLine delay={0.22}>It&apos;s home.</MaskedLine>
+            </h1>
+            <Reveal delay={0.32}>
               <p className="mt-5 max-w-lg text-base leading-relaxed text-ivory/80 sm:text-lg">
                 We guide families through divorce, custody, and high-net-worth
                 asset division with calm, mediation-first counsel and 24/7 AI
                 intake clarity.
               </p>
             </Reveal>
-            <Reveal delay={0.22}>
+            <Reveal delay={0.4}>
               <div className="mt-8 flex flex-wrap items-center gap-3">
                 <Link
                   href="/consult"
