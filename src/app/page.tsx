@@ -23,7 +23,7 @@ import { SiteShell } from "@/components/site/site-shell";
 import { HeroAmbientCanvas } from "@/components/motion/hero-ambient-canvas";
 import {
   ResolutionStatsWidget,
-  PartnerMissionWidget,
+  LegalQuoteWidget,
 } from "@/components/site/hero-widgets";
 import {
   Reveal,
@@ -64,74 +64,107 @@ export default function HomePage() {
 
   return (
     <SiteShell>
-      {/* 1. Modern Law Firm Hero (Smith Legal Group + H&W + Live Widgets) */}
-      <section className="relative overflow-hidden border-b border-border bg-[#F7F5F0]">
+      {/* 1. Catchy Animated Deep-Navy Law Firm Hero (LEGALFLOW X + LawCounsel + Ref 5/6) */}
+      <section className="relative overflow-hidden bg-navy text-ivory">
+        <Image
+          src={editorialImages.hero}
+          alt="Sterling & Associates San Francisco law sanctuary"
+          fill
+          priority
+          className="object-cover opacity-18"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#091626]/95 via-[#0E1C2B]/88 to-[#0E1C2B]/75" />
         <HeroAmbientCanvas />
 
-        <div className="relative z-10 mx-auto grid max-w-[1440px] items-center gap-10 px-6 pt-10 pb-16 lg:grid-cols-12 lg:px-12 lg:pt-14 lg:pb-24">
+        <div className="relative z-10 mx-auto grid max-w-[1440px] items-center gap-10 px-6 pt-12 pb-20 lg:grid-cols-12 lg:px-12 lg:pt-16 lg:pb-24">
           <div className="lg:col-span-6">
-            <span className="inline-flex items-center gap-2 rounded-full border border-border bg-white px-3.5 py-1 text-[10.5px] font-semibold uppercase tracking-[0.2em] text-navy shadow-2xs">
-              <Scale className="h-3.5 w-3.5 text-gold" />
-              California Family Law · Est. 1998
-            </span>
+            <Reveal className="flex items-center gap-3">
+              <span className="h-px w-10 bg-gold" />
+              <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-gold">
+                Sterling &amp; Associates · Est. 1998
+              </span>
+            </Reveal>
 
-            <h1 className="mt-6 font-display text-5xl font-normal leading-[0.98] tracking-tight text-navy sm:text-6xl lg:text-[4.5rem]">
-              <MaskedLine delay={0.05}>
-                Counsel you can{" "}
-                <span className="font-display-italic text-gold">stand</span>
+            <h1 className="mt-5 font-display text-5xl font-normal leading-[0.96] tracking-tight text-ivory sm:text-6xl lg:text-[4.75rem]">
+              <MaskedLine delay={0.06}>The Law</MaskedLine>
+              <MaskedLine delay={0.18}>
+                <span className="font-display-italic text-gold">
+                  On Your Side.
+                </span>
               </MaskedLine>
-              <MaskedLine delay={0.16}>behind.</MaskedLine>
             </h1>
 
-            <Reveal delay={0.26}>
-              <p className="mt-5 max-w-lg text-base leading-relaxed text-slate">
-                Sterling &amp; Associates delivers strategic, mediation-first
-                representation for divorce, custody, and complex marital estates
-                — backed by modern client transparency.
+            <Reveal delay={0.28}>
+              <p className="mt-5 max-w-lg text-base leading-relaxed text-ivory/75">
+                Strategic, discreet California family law representation for
+                divorce, custody, and complex marital estates — built to protect
+                your family and your peace of mind.
               </p>
             </Reveal>
 
+            {/* 4 Trust Badges (Ref 5 inspired) */}
             <Reveal delay={0.34}>
+              <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                {[
+                  "100% Confidential",
+                  "Mediation-First",
+                  "25+ Years Exp.",
+                  "Direct Counsel",
+                ].map((badge) => (
+                  <div
+                    key={badge}
+                    className="flex items-center gap-2 rounded-lg border border-ivory/15 bg-white/[0.04] px-3 py-2 text-[11px] font-medium text-ivory/90"
+                  >
+                    <span className="h-1.5 w-1.5 rounded-full bg-gold" />
+                    {badge}
+                  </div>
+                ))}
+              </div>
+            </Reveal>
+
+            <Reveal delay={0.42}>
               <div className="mt-8 flex flex-wrap items-center gap-3">
                 <Link
                   href="/consult"
-                  className="group inline-flex h-12 items-center gap-3 rounded-lg bg-navy px-6 text-xs font-semibold uppercase tracking-[0.14em] text-ivory shadow-md transition-all hover:bg-navy-800"
+                  className="group inline-flex h-12 items-center gap-3 rounded-lg bg-gold px-6 text-xs font-semibold uppercase tracking-[0.14em] text-navy shadow-lg transition-all hover:bg-gold-soft"
                 >
                   <span>Book a Consultation</span>
-                  <ArrowRight className="h-4 w-4 text-gold transition-transform group-hover:translate-x-1" />
+                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                 </Link>
                 <Link
                   href="/practice-areas"
-                  className="inline-flex h-12 items-center rounded-lg border border-border bg-white px-6 text-xs font-semibold uppercase tracking-[0.14em] text-navy transition-colors hover:border-gold"
+                  className="inline-flex h-12 items-center rounded-lg border border-ivory/25 bg-white/[0.04] px-6 text-xs font-semibold uppercase tracking-[0.14em] text-ivory transition-colors hover:border-gold hover:bg-white/10"
                 >
-                  Practice Areas
+                  Explore Practice Areas
                 </Link>
               </div>
             </Reveal>
           </div>
 
-          {/* Right: Architectural Photography + Floating Smith-Legal Widgets */}
+          {/* Right: Dominant Partner Portrait + Floating Animated Widgets */}
           <div className="relative lg:col-span-6">
-            <div className="relative h-[430px] w-full overflow-hidden rounded-2xl border border-border bg-navy shadow-2xl sm:h-[490px]">
-              <Image
-                src={editorialImages.hero}
-                alt="Sterling & Associates San Francisco law sanctuary"
-                fill
-                priority
-                className="object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-navy/55 via-transparent to-navy/10" />
-            </div>
+            <Reveal delay={0.18} className="relative mx-auto max-w-md lg:max-w-lg">
+              <div className="relative h-[440px] w-full overflow-hidden rounded-2xl border border-gold/30 bg-[#12263d] shadow-[0_30px_80px_rgba(0,0,0,0.5)] sm:h-[500px]">
+                <Image
+                  src={attorneyPortraits.stf_victoria}
+                  alt="Victoria Sterling — Founding Partner"
+                  fill
+                  priority
+                  className="object-cover object-top"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#091626]/80 via-transparent to-transparent" />
+              </div>
 
-            {/* Top-Right Floating Resolution Statistics Widget */}
-            <div className="mt-4 sm:mt-0 sm:absolute sm:-top-5 sm:-right-4 z-20">
-              <ResolutionStatsWidget />
-            </div>
+              {/* Top-Right Floating Resolution Rate Sparkline Widget */}
+              <div className="mt-4 sm:mt-0 sm:absolute sm:-top-5 sm:-right-8 z-20">
+                <ResolutionStatsWidget />
+              </div>
 
-            {/* Bottom-Left Floating Partner Mission Card */}
-            <div className="mt-3 sm:mt-0 sm:absolute sm:-bottom-6 sm:-left-6 z-20">
-              <PartnerMissionWidget />
-            </div>
+              {/* Bottom-Left Floating Dark Frosted Legal Quote Card */}
+              <div className="mt-3 sm:mt-0 sm:absolute sm:bottom-6 sm:-left-10 z-20">
+                <LegalQuoteWidget />
+              </div>
+            </Reveal>
           </div>
         </div>
       </section>

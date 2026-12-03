@@ -89,6 +89,29 @@ export function ResolutionStatsWidget() {
 }
 
 /**
+ * Floating dark frosted-glass legal quote card inspired by reference 6.
+ */
+export function LegalQuoteWidget() {
+  return (
+    <motion.div
+      initial={{ opacity: 0, x: 20 }}
+      animate={{ opacity: 1, x: 0 }}
+      transition={{ duration: 0.75, delay: 0.52, ease }}
+      className="w-64 rounded-2xl border border-gold/35 bg-navy/85 p-4 text-ivory shadow-[0_20px_50px_rgba(0,0,0,0.45)] backdrop-blur-xl"
+    >
+      <span className="font-display text-3xl leading-none text-gold">&ldquo;</span>
+      <p className="mt-1 font-display text-base leading-snug text-ivory/95">
+        The law works for those who know how to apply it with{" "}
+        <span className="font-display-italic text-gold">precision</span>.
+      </p>
+      <p className="mt-2.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-gold/80">
+        Victoria Sterling · Founding Partner
+      </p>
+    </motion.div>
+  );
+}
+
+/**
  * Floating Partner Spotlight mini-card inspired by Smith Legal Group.
  */
 export function PartnerMissionWidget() {
