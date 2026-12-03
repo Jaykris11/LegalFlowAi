@@ -66,7 +66,7 @@ const locations = [
 
 export default function ConsultPage() {
   const { createConsultation, consultations } = useStore();
-  const [step, setStep] = React.useState<"form" | "done">("form");
+  const [step, setStep] = React.useState<"form" | "review" | "done">("form");
   const [consultationId, setConsultationId] = React.useState<string | null>(null);
   const [attorneyName, setAttorneyName] = React.useState<string>("");
   const [form, setForm] = React.useState({
@@ -137,9 +137,13 @@ export default function ConsultPage() {
   const [submitting, setSubmitting] = React.useState(false);
   const [submitError, setSubmitError] = React.useState<string | null>(null);
 
-  const onSubmit = async (e: React.FormEvent) => {
+  const handleReview = (e: React.FormEvent) => {
     e.preventDefault();
     if (!validate()) return;
+    setStep("review");
+  };
+
+  const onConfirmBooking = async () => {
     setSubmitting(true);
     setSubmitError(null);
     const attorney = staffProfiles.find((s) => s.id === form.attorneyId);
@@ -244,19 +248,83 @@ export default function ConsultPage() {
               </div>
 
               <div className="mt-8 flex flex-wrap justify-center gap-3">
+                <Link
+                  href="/portal"
+                  className="inline-flex h-11 items-center gap-2 rounded-full bg-navy px-6 text-sm font-semibold text-ivory transition-colors hover:bg-navy-800"
+                >
+                  Open Client Portal
+                  <ArrowRight className="h-4 w-4 text-gold" />
+                </Link>
                 <button
                   type="button"
                   onClick={() => setStep("form")}
-                  className="inline-flex h-11 items-center rounded-full bg-navy px-6 text-sm font-semibold text-ivory transition-colors hover:bg-navy-800"
+                  className="inline-flex h-11 items-center rounded-full border border-border bg-white px-6 text-sm font-semibold text-navy transition-colors hover:border-gold"
                 >
                   Book Another Session
                 </button>
-                <Link
-                  href="/practice-areas"
-                  className="inline-flex h-11 items-center rounded-full border border-border bg-white px-6 text-sm font-semibold text-navy transition-colors hover:border-gold"
+              </div>
+            </div>
+          ) : step === "review" ? (
+            <div className="mx-auto max-w-2xl rounded-[2rem] border border-border bg-card p-8 shadow-[0_20px_50px_rgba(14,28,43,0.06)] sm:p-10">
+              <span className="eyebrow-pill">Step 2 · Confirm Details</span>
+              <h2 className="mt-4 font-display text-3xl font-normal text-navy sm:text-4xl">
+                Review &amp; confirm your{" "}
+                <span className="font-display-italic text-gold">information.</span>
+              </h2>
+              <p className="mt-2 text-sm text-slate">
+                Please verify your details below. Once confirmed, your
+                consultation request is immediately queued for your session.
+              </p>
+
+              <div className="mt-6 divide-y divide-border rounded-2xl border border-border bg-ivory/50 px-5 text-sm">
+                <div className="flex justify-between py-3.5">
+                  <span className="text-slate-light">Client Name</span>
+                  <span className="font-semibold text-navy">{form.name}</span>
+                </div>
+                <div className="flex justify-between py-3.5">
+                  <span className="text-slate-light">Email &amp; Phone</span>
+                  <span className="font-medium text-navy">{form.email} · {form.phone}</span>
+                </div>
+                <div className="flex justify-between py-3.5">
+                  <span className="text-slate-light">Legal Matter</span>
+                  <span className="font-medium text-navy">
+                    {practiceAreas.find((p) => p.slug === form.practiceArea)?.name}
+                  </span>
+                </div>
+                <div className="flex justify-between py-3.5">
+                  <span className="text-slate-light">Counsel</span>
+                  <span className="font-medium text-navy">{selectedAttorney?.name}</span>
+                </div>
+                <div className="flex justify-between py-3.5">
+                  <span className="text-slate-light">Format &amp; Schedule</span>
+                  <span className="font-medium text-navy">
+                    {form.location} · {selectedDateObj?.toLocaleDateString("en-US", { month: "short", day: "numeric" })} at{" "}
+                    {selectedDateObj?.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}
+                  </span>
+                </div>
+              </div>
+
+              <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
+                <button
+                  type="button"
+                  onClick={() => setStep("form")}
+                  className="inline-flex h-12 items-center justify-center rounded-full border border-border bg-white px-6 text-sm font-semibold text-navy transition-colors hover:border-gold"
                 >
-                  Explore Practice Areas
-                </Link>
+                  Edit Details
+                </button>
+                <button
+                  type="button"
+                  disabled={submitting}
+                  onClick={onConfirmBooking}
+                  className="group inline-flex h-12 items-center justify-center gap-3 rounded-full bg-navy pl-6 pr-2 text-sm font-semibold text-ivory shadow-md transition-all hover:bg-navy-800 disabled:opacity-50"
+                >
+                  <span>
+                    {submitting ? "Confirming Consultation…" : "Confirm & Have Consultation"}
+                  </span>
+                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gold text-navy">
+                    <ArrowRight className="h-4 w-4" />
+                  </span>
+                </button>
               </div>
             </div>
           ) : (
@@ -348,7 +416,7 @@ export default function ConsultPage() {
 
               {/* Right Column: Interactive Booking Form */}
               <form
-                onSubmit={onSubmit}
+                onSubmit={handleReview}
                 className="space-y-8 rounded-[2rem] border border-border bg-card p-6 shadow-[0_12px_40px_rgba(14,28,43,0.04)] sm:p-9 lg:col-span-7"
               >
                 {/* 01 Practice Area */}
@@ -593,14 +661,9 @@ export default function ConsultPage() {
                   </p>
                   <button
                     type="submit"
-                    disabled={submitting}
-                    className="group inline-flex h-12 items-center justify-center gap-3 rounded-full bg-navy pl-6 pr-2 text-sm font-semibold text-ivory shadow-md transition-all hover:bg-navy-800 disabled:opacity-50"
+                    className="group inline-flex h-12 items-center justify-center gap-3 rounded-full bg-navy pl-6 pr-2 text-sm font-semibold text-ivory shadow-md transition-all hover:bg-navy-800"
                   >
-                    <span>
-                      {submitting
-                        ? "Submitting Request…"
-                        : "Confirm Consultation"}
-                    </span>
+                    <span>Review &amp; Confirm Details</span>
                     <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gold text-navy transition-transform group-hover:scale-105">
                       <ArrowRight className="h-4 w-4" />
                     </span>

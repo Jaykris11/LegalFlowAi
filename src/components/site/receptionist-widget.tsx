@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import {
   MessageCircle,
   X,
@@ -8,10 +9,9 @@ import {
   Sparkles,
   ShieldAlert,
   Bot,
-  Mic,
-  MicOff,
-  Volume2,
-  VolumeX,
+  CalendarCheck2,
+  ArrowRight,
+  RotateCcw,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useStore } from "@/lib/store/store-provider";
@@ -22,13 +22,6 @@ import {
   type ReceptionistContext,
   type ReceptionistReply,
 } from "@/lib/receptionist";
-import {
-  createRecognition,
-  isListeningSupported,
-  isSpeakingSupported,
-  stopSpeaking,
-} from "@/lib/voice";
-import { speakOrFallback, stopElevenLabs } from "@/lib/eleven";
 import type { Message, PracticeAreaSlug } from "@/lib/types";
 
 interface ChatMessage extends Message {
@@ -46,18 +39,6 @@ export function ReceptionistWidget() {
   const [typing, setTyping] = React.useState(false);
   const [reference, setReference] = React.useState<string | null>(null);
 
-  const micSupported = isListeningSupported();
-  const speakSupported = isSpeakingSupported();
-  const [recording, setRecording] = React.useState(false);
-  const [muted, setMuted] = React.useState(false);
-  const micRef = React.useRef<{ start: () => void; stop: () => void } | null>(null);
-  const listeningRef = React.useRef(false);
-
-  React.useEffect(() => () => {
-    try { micRef.current?.stop(); } catch {}
-    stopSpeaking();
-    stopElevenLabs();
-  }, []);
   const scrollRef = React.useRef<HTMLDivElement>(null);
   const initialized = React.useRef(false);
 
@@ -71,10 +52,8 @@ export function ReceptionistWidget() {
       quickReplies: reply.quickReplies,
     };
     setMessages((m) => [...m, msg]);
-    if (!muted) void speakOrFallback(reply.content);
-  }, [muted]);
+  }, []);
 
-  // Initialize greeting on first open
   React.useEffect(() => {
     if (open && !initialized.current) {
       initialized.current = true;
@@ -89,7 +68,7 @@ export function ReceptionistWidget() {
       top: scrollRef.current.scrollHeight,
       behavior: "smooth",
     });
-  }, [messages, typing, open]);
+  }, [messages, typing, open, reference]);
 
   const handleAction = React.useCallback(
     (reply: ReceptionistReply, userText: string) => {
@@ -103,7 +82,7 @@ export function ReceptionistWidget() {
           phone: reply.patch?.phone ?? ctx.phone ?? "",
           preferredContact: reply.patch?.email ? "email" : "phone",
           category,
-          description: `Captured via AI receptionist. Visitor message: "${userText.slice(0, 240)}"`,
+          description: `Captured via text intake assistant. Visitor message: "${userText.slice(0, 240)}"`,
           consent: reply.patch?.consent ?? true,
           source: "ai_receptionist",
         });
@@ -114,7 +93,7 @@ export function ReceptionistWidget() {
           phone: reply.patch?.phone ?? ctx.phone ?? "",
           preferredContact: reply.patch?.email ? "email" : "phone",
           category,
-          description: `Captured via AI receptionist. Visitor message: "${userText.slice(0, 240)}"`,
+          description: `Captured via text intake assistant. Visitor message: "${userText.slice(0, 240)}"`,
           consent: reply.patch?.consent ?? true,
           source: "ai_receptionist",
         }).catch(() => {});
@@ -138,7 +117,6 @@ export function ReceptionistWidget() {
       setInput("");
       setTyping(true);
 
-      // Simulate a brief "thinking" delay for realism
       window.setTimeout(() => {
         const reply = decide(text, ctx);
         setCtx((prev) => ({
@@ -149,45 +127,10 @@ export function ReceptionistWidget() {
         pushBot(reply);
         setTyping(false);
         handleAction(reply, text);
-      }, 550);
+      }, 480);
     },
     [ctx, typing, pushBot, handleAction],
   );
-
-  const toggleMic = React.useCallback(() => {
-    if (!micSupported) return;
-    if (listeningRef.current) {
-      try { micRef.current?.stop(); } catch {}
-      listeningRef.current = false;
-      setRecording(false);
-      return;
-    }
-    const rec = createRecognition({
-      onFinal: (text) => {
-        listeningRef.current = false;
-        setRecording(false);
-        respondTo(text);
-      },
-      onError: () => {
-        listeningRef.current = false;
-        setRecording(false);
-      },
-      onEnd: () => {
-        listeningRef.current = false;
-        setRecording(false);
-      },
-    });
-    if (!rec) return;
-    micRef.current = rec;
-    listeningRef.current = true;
-    setRecording(true);
-    try {
-      rec.start();
-    } catch {
-      listeningRef.current = false;
-      setRecording(false);
-    }
-  }, [micSupported, respondTo]);
 
   const reset = () => {
     setMessages([]);
@@ -212,21 +155,18 @@ export function ReceptionistWidget() {
       <button
         onClick={() => setOpen((v) => !v)}
         className={cn(
-          "fixed bottom-5 right-5 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-navy text-gold shadow-lg transition-all duration-300 hover:scale-105 hover:bg-navy-700",
+          "fixed bottom-5 right-5 z-40 flex h-14 items-center gap-2.5 rounded-full bg-navy px-5 text-ivory shadow-xl transition-all duration-300 hover:scale-105 hover:bg-navy-800",
           open && "scale-0 opacity-0 pointer-events-none",
         )}
-        aria-label="Open AI receptionist"
+        aria-label="Open intake chat"
       >
-        <MessageCircle className="h-6 w-6" />
-        <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-success text-[9px] font-bold text-white">
-          AI
-        </span>
+        <MessageCircle className="h-5 w-5 text-gold" />
+        <span className="text-xs font-semibold tracking-wide">Intake Chat</span>
       </button>
 
-      {/* Panel */}
+      {/* Text-Only Panel */}
       {open && (
-        <div className="fixed bottom-5 right-5 z-50 flex h-[560px] w-[380px] max-w-[calc(100vw-2.5rem)] flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-2xl animate-scale-in">
-          {/* Header */}
+        <div className="fixed bottom-5 right-5 z-50 flex h-[560px] w-[385px] max-w-[calc(100vw-2.5rem)] flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-2xl animate-scale-in">
           <div className="flex items-center justify-between bg-navy px-4 py-3.5 text-ivory">
             <div className="flex items-center gap-2.5">
               <span className="relative flex h-9 w-9 items-center justify-center rounded-full bg-gold/15">
@@ -234,9 +174,9 @@ export function ReceptionistWidget() {
                 <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-navy bg-success" />
               </span>
               <div className="leading-tight">
-                <p className="text-sm font-semibold">Sterling Assistant</p>
-                <p className="flex items-center gap-1 text-[11px] text-ivory/60">
-                  <Sparkles className="h-3 w-3 text-gold" />                 AI Receptionist
+                <p className="text-sm font-semibold">Sterling Intake Assistant</p>
+                <p className="flex items-center gap-1 text-[11px] text-ivory/65">
+                  <Sparkles className="h-3 w-3 text-gold" /> Text Consultation Guide
                 </p>
               </div>
             </div>
@@ -247,27 +187,8 @@ export function ReceptionistWidget() {
                 aria-label="Restart conversation"
                 title="Restart"
               >
-                <Sparkles className="h-4 w-4" />
+                <RotateCcw className="h-4 w-4" />
               </button>
-              {speakSupported && (
-                <button
-                  onClick={() => {
-                    setMuted((v) => {
-                      const next = !v;
-                      if (next) { stopSpeaking(); stopElevenLabs(); }
-                      return next;
-                    });
-                  }}
-                  className={cn(
-                    "rounded-md p-1.5 hover:bg-ivory/10",
-                    muted ? "text-ivory/40" : "text-ivory/60 hover:text-ivory",
-                  )}
-                  aria-label={muted ? "Unmute voice" : "Mute voice"}
-                  title={muted ? "Mute voice" : "Unmute voice"}
-                >
-                  {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
-                </button>
-              )}
               <button
                 onClick={() => setOpen(false)}
                 className="rounded-md p-1.5 text-ivory/60 hover:bg-ivory/10 hover:text-ivory"
@@ -299,7 +220,7 @@ export function ReceptionistWidget() {
               >
                 <div
                   className={cn(
-                    "max-w-[82%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed",
+                    "max-w-[84%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed",
                     m.role === "visitor"
                       ? "rounded-br-sm bg-navy text-ivory"
                       : "rounded-bl-sm bg-ivory-dim text-navy",
@@ -309,6 +230,7 @@ export function ReceptionistWidget() {
                 </div>
               </div>
             ))}
+
             {typing && (
               <div className="flex justify-start">
                 <div className="flex items-center gap-1 rounded-2xl rounded-bl-sm bg-ivory-dim px-3.5 py-3">
@@ -322,17 +244,32 @@ export function ReceptionistWidget() {
                 </div>
               </div>
             )}
+
+            {/* Post-confirmation Consultation Ready Card */}
             {reference && (
-              <div className="flex justify-start">
-                <div className="rounded-lg border border-success/30 bg-success/8 px-3 py-2 text-xs text-success">
-                  Inquiry recorded · Ref {reference}
+              <div className="rounded-2xl border border-gold/40 bg-ivory p-4 shadow-xs">
+                <div className="flex items-center gap-2 text-xs font-semibold text-success">
+                  <CalendarCheck2 className="h-4 w-4" />
+                  Information Confirmed · Ref {reference}
                 </div>
+                <p className="mt-1.5 text-xs leading-relaxed text-slate">
+                  Your details have been recorded. Whenever you&apos;re ready,
+                  schedule your private consultation with an attorney.
+                </p>
+                <Link
+                  href="/consult"
+                  onClick={() => setOpen(false)}
+                  className="mt-3 inline-flex h-9 w-full items-center justify-center gap-2 rounded-full bg-navy px-4 text-xs font-semibold text-ivory transition-colors hover:bg-navy-800"
+                >
+                  Book Your Consultation
+                  <ArrowRight className="h-3.5 w-3.5 text-gold" />
+                </Link>
               </div>
             )}
           </div>
 
           {/* Quick replies */}
-          {lastQuickReplies.length > 0 && !typing && (
+          {lastQuickReplies.length > 0 && !typing && !reference && (
             <div className="flex flex-wrap gap-1.5 border-t border-border px-4 py-2.5">
               {lastQuickReplies.map((q) => (
                 <button
@@ -346,7 +283,7 @@ export function ReceptionistWidget() {
             </div>
           )}
 
-          {/* Input */}
+          {/* Text-only input */}
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -354,32 +291,16 @@ export function ReceptionistWidget() {
             }}
             className="flex items-center gap-2 border-t border-border p-3"
           >
-            {micSupported && (
-              <button
-                type="button"
-                onClick={toggleMic}
-                aria-label={recording ? "Stop listening" : "Talk to the receptionist"}
-                aria-pressed={recording}
-                className={cn(
-                  "flex h-10 w-10 shrink-0 items-center justify-center rounded-md border transition-colors",
-                  recording
-                    ? "border-red-300 bg-red-50 text-red-600"
-                    : "border-border bg-white text-navy hover:bg-ivory",
-                )}
-              >
-                {recording ? <MicOff className="h-4 w-4 animate-pulse" /> : <Mic className="h-4 w-4" />}
-              </button>
-            )}
             <input
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Type or tap the mic and speak…"
-              className="h-10 flex-1 rounded-md border border-border bg-white px-3 text-sm text-navy placeholder:text-slate-light/70 focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/25"
+              placeholder="Type your message…"
+              className="h-10 flex-1 rounded-full border border-border bg-white px-4 text-sm text-navy placeholder:text-slate-light/70 focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/25"
             />
             <button
               type="submit"
               disabled={!input.trim() || typing}
-              className="flex h-10 w-10 items-center justify-center rounded-md bg-gold text-navy transition-colors hover:bg-gold-soft disabled:opacity-40"
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-navy text-gold transition-colors hover:bg-navy-800 disabled:opacity-40"
               aria-label="Send"
             >
               <Send className="h-4 w-4" />

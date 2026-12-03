@@ -6,16 +6,13 @@ import {
   Scale,
   ShieldCheck,
   HeartHandshake,
-  Sparkles,
-  Clock3,
-  FileText,
   Award,
   MapPin,
 } from "lucide-react";
 import { practiceAreas, staffProfiles } from "@/lib/data/seed";
 import {
   stats,
-  whyChooseUs,
+  testimonials,
   editorialImages,
   attorneyPortraits,
   legalCredentials,
@@ -24,45 +21,40 @@ import {
 } from "@/lib/data/site";
 import { SiteShell } from "@/components/site/site-shell";
 import { HeroAmbientCanvas } from "@/components/motion/hero-ambient-canvas";
-import { OpeningStatement } from "@/components/motion/opening-statement";
+import {
+  ResolutionStatsWidget,
+  PartnerMissionWidget,
+} from "@/components/site/hero-widgets";
 import {
   Reveal,
   MaskedLine,
   StaggerGrid,
   StaggerItem,
   AnimatedCounter,
-  RotatingSeal,
 } from "@/components/motion/reveal";
 import { FaqAccordion } from "@/components/site/faq-accordion";
 import { slugify } from "@/lib/utils";
 
-const practiceCards = [
+const pillars = [
   {
-    title: "Divorce & Separation",
-    desc: "Strategic, discreet representation for complex transitions.",
+    num: "01",
+    title: "Divorce & Marital Estates",
+    desc: "Discreet, strategic protection of high-value assets, equity, and family interests.",
     href: "/practice-areas/divorce-separation",
-    image: editorialImages.hero,
     icon: Scale,
   },
   {
-    title: "Child Custody",
-    desc: "Parenting plans centered on your children’s stability.",
+    num: "02",
+    title: "Child Custody & Support",
+    desc: "Thoughtful parenting arrangements designed around your children’s stability.",
     href: "/practice-areas/child-custody",
-    image: editorialImages.consultation,
     icon: HeartHandshake,
   },
   {
-    title: "Property Division",
-    desc: "Equitable valuation and protection of marital estates.",
-    href: "/practice-areas/property-division",
-    image: editorialImages.mediation,
-    icon: FileText,
-  },
-  {
-    title: "Protective Orders",
-    desc: "Urgent, trauma-informed counsel when safety comes first.",
+    num: "03",
+    title: "Mediation & Protection",
+    desc: "Collaborative resolution and urgent protective counsel when discretion matters most.",
     href: "/practice-areas/domestic-violence",
-    image: editorialImages.hero,
     icon: ShieldCheck,
   },
 ];
@@ -72,389 +64,199 @@ export default function HomePage() {
 
   return (
     <SiteShell>
-      <OpeningStatement />
-      {/* 1. Full-Bleed 100vw Hero with Three.js Architectural Equilibrium */}
-      <section className="relative flex min-h-[84vh] w-full flex-col justify-between overflow-hidden bg-navy text-ivory">
-        <Image
-          src={editorialImages.hero}
-          alt="Sterling & Associates San Francisco law sanctuary"
-          fill
-          priority
-          className="object-cover object-center"
-        />
-        <div className="absolute inset-0 bg-gradient-to-r from-navy/92 via-navy/60 to-navy/30" />
-        <div className="absolute inset-0 bg-gradient-to-t from-navy/90 via-transparent to-navy/35" />
-
-        {/* Subtle Three.js WebGL Ambient Equilibrium Sculpture */}
+      {/* 1. Modern Law Firm Hero (Smith Legal Group + H&W + Live Widgets) */}
+      <section className="relative overflow-hidden border-b border-border bg-[#F7F5F0]">
         <HeroAmbientCanvas />
 
-        <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 flex-col justify-between px-6 py-12 lg:px-12 lg:py-14">
-          <div className="flex items-start justify-between">
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-ivory backdrop-blur-md">
+        <div className="relative z-10 mx-auto grid max-w-[1440px] items-center gap-10 px-6 pt-10 pb-16 lg:grid-cols-12 lg:px-12 lg:pt-14 lg:pb-24">
+          <div className="lg:col-span-6">
+            <span className="inline-flex items-center gap-2 rounded-full border border-border bg-white px-3.5 py-1 text-[10.5px] font-semibold uppercase tracking-[0.2em] text-navy shadow-2xs">
               <Scale className="h-3.5 w-3.5 text-gold" />
-              San Francisco · California Family Law
+              California Family Law · Est. 1998
             </span>
 
-            {/* Slowly Rotating Editorial Law Firm Seal */}
-            <div className="relative hidden h-24 w-24 items-center justify-center sm:flex">
-              <RotatingSeal className="absolute inset-0 rounded-full border border-dashed border-gold/50" >
-                <span className="sr-only">Rotating Seal</span>
-              </RotatingSeal>
-              <div className="flex h-20 w-20 flex-col items-center justify-center rounded-full border border-white/25 bg-navy/60 text-center backdrop-blur-md">
-                <Scale className="h-3.5 w-3.5 text-gold" />
-                <span className="mt-1 text-[8px] font-semibold uppercase tracking-[0.2em] text-ivory/90">
-                  Est. 1998
-                </span>
-                <span className="text-[7.5px] uppercase tracking-[0.16em] text-gold">
-                  Bay Area
-                </span>
-              </div>
-            </div>
-          </div>
-
-          <div className="my-auto max-w-3xl py-8">
-            <h1 className="font-display text-5xl font-normal leading-[0.96] tracking-tight text-ivory sm:text-7xl lg:text-[5.25rem]">
-              <MaskedLine delay={0.1}>
-                Clarity is{" "}
-                <span className="font-display-italic text-gold">
-                  not a luxury.
-                </span>
+            <h1 className="mt-6 font-display text-5xl font-normal leading-[0.98] tracking-tight text-navy sm:text-6xl lg:text-[4.5rem]">
+              <MaskedLine delay={0.05}>
+                Counsel you can{" "}
+                <span className="font-display-italic text-gold">stand</span>
               </MaskedLine>
-              <MaskedLine delay={0.22}>It&apos;s home.</MaskedLine>
+              <MaskedLine delay={0.16}>behind.</MaskedLine>
             </h1>
-            <Reveal delay={0.32}>
-              <p className="mt-5 max-w-lg text-base leading-relaxed text-ivory/80 sm:text-lg">
-                We guide families through divorce, custody, and high-net-worth
-                asset division with calm, mediation-first counsel and 24/7 AI
-                intake clarity.
+
+            <Reveal delay={0.26}>
+              <p className="mt-5 max-w-lg text-base leading-relaxed text-slate">
+                Sterling &amp; Associates delivers strategic, mediation-first
+                representation for divorce, custody, and complex marital estates
+                — backed by modern client transparency.
               </p>
             </Reveal>
-            <Reveal delay={0.4}>
+
+            <Reveal delay={0.34}>
               <div className="mt-8 flex flex-wrap items-center gap-3">
                 <Link
                   href="/consult"
-                  className="group inline-flex h-12 items-center gap-3 rounded-full bg-ivory pl-6 pr-2 text-sm font-semibold text-navy shadow-xl transition-all hover:bg-gold"
+                  className="group inline-flex h-12 items-center gap-3 rounded-lg bg-navy px-6 text-xs font-semibold uppercase tracking-[0.14em] text-ivory shadow-md transition-all hover:bg-navy-800"
                 >
-                  <span>Book Private Consultation</span>
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-navy text-ivory transition-transform group-hover:translate-x-0.5 group-hover:scale-105">
-                    <ArrowRight className="h-4 w-4" />
-                  </span>
+                  <span>Book a Consultation</span>
+                  <ArrowRight className="h-4 w-4 text-gold transition-transform group-hover:translate-x-1" />
                 </Link>
                 <Link
                   href="/practice-areas"
-                  className="inline-flex h-12 items-center rounded-full border border-white/25 bg-white/10 px-6 text-sm font-medium text-ivory backdrop-blur-md transition-colors hover:bg-white/20"
+                  className="inline-flex h-12 items-center rounded-lg border border-border bg-white px-6 text-xs font-semibold uppercase tracking-[0.14em] text-navy transition-colors hover:border-gold"
                 >
-                  Explore Practice Areas
+                  Practice Areas
                 </Link>
               </div>
             </Reveal>
           </div>
 
-          {/* Bottom Frosted Feature Pills */}
-          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/15 pt-5">
-            <div className="flex flex-wrap gap-2.5">
-              {[
-                { icon: Clock3, text: "45-Min Private Sessions" },
-                { icon: Sparkles, text: "24/7 AI Concierge" },
-                { icon: ShieldCheck, text: "Attorney-Client Discretion" },
-              ].map((pill) => (
-                <span
-                  key={pill.text}
-                  className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-navy/55 px-4 py-1.5 text-xs font-medium text-ivory/90 backdrop-blur-md"
+          {/* Right: Architectural Photography + Floating Smith-Legal Widgets */}
+          <div className="relative lg:col-span-6">
+            <div className="relative h-[430px] w-full overflow-hidden rounded-2xl border border-border bg-navy shadow-2xl sm:h-[490px]">
+              <Image
+                src={editorialImages.hero}
+                alt="Sterling & Associates San Francisco law sanctuary"
+                fill
+                priority
+                className="object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-navy/55 via-transparent to-navy/10" />
+            </div>
+
+            {/* Top-Right Floating Resolution Statistics Widget */}
+            <div className="mt-4 sm:mt-0 sm:absolute sm:-top-5 sm:-right-4 z-20">
+              <ResolutionStatsWidget />
+            </div>
+
+            {/* Bottom-Left Floating Partner Mission Card */}
+            <div className="mt-3 sm:mt-0 sm:absolute sm:-bottom-6 sm:-left-6 z-20">
+              <PartnerMissionWidget />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 2. 3 Overlapping Dark Navy Feature Pillars (Law Firm Ref 5/6 inspired) */}
+      <section className="relative z-20 mx-auto -mt-8 max-w-[1440px] px-6 lg:px-12">
+        <StaggerGrid className="grid gap-4 md:grid-cols-3">
+          {pillars.map((p) => {
+            const Icon = p.icon;
+            return (
+              <StaggerItem key={p.num}>
+                <Link
+                  href={p.href}
+                  className="group flex h-full flex-col justify-between rounded-xl border border-ivory/10 bg-navy p-6 text-ivory shadow-xl transition-all duration-300 hover:-translate-y-1 hover:border-gold/50"
                 >
-                  <pill.icon className="h-3.5 w-3.5 text-gold" />
-                  {pill.text}
+                  <div className="flex items-center justify-between">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-gold/15 text-gold">
+                      <Icon className="h-5 w-5" />
+                    </span>
+                    <span className="font-mono text-xs text-ivory/40">
+                      {p.num}
+                    </span>
+                  </div>
+                  <div className="mt-5">
+                    <h3 className="font-display text-2xl font-medium text-ivory">
+                      {p.title}
+                    </h3>
+                    <p className="mt-1.5 text-xs leading-relaxed text-ivory/70">
+                      {p.desc}
+                    </p>
+                  </div>
+                  <span className="mt-4 inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-gold">
+                    Explore <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+                  </span>
+                </Link>
+              </StaggerItem>
+            );
+          })}
+        </StaggerGrid>
+      </section>
+
+      {/* 3. H&W-Style Practice Areas 2-Column Editorial List */}
+      <section className="py-14 lg:py-16">
+        <div className="mx-auto grid max-w-[1440px] gap-10 px-6 lg:grid-cols-12 lg:px-12">
+          <Reveal className="lg:col-span-5">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-gold">
+              Practice Areas
+            </span>
+            <h2 className="mt-3 font-display text-4xl font-normal leading-[1.06] text-navy sm:text-5xl">
+              Focused legal counsel for{" "}
+              <span className="font-display-italic text-slate">complex</span>{" "}
+              family matters.
+            </h2>
+            <p className="mt-4 max-w-md text-sm leading-relaxed text-slate">
+              Every matter is handled with discretion, financial rigor, and a
+              clear strategy tailored to your family.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-2">
+              {legalCredentials.slice(0, 3).map((cred) => (
+                <span
+                  key={cred}
+                  className="inline-flex items-center gap-1.5 rounded-md border border-border bg-white px-3 py-1 text-[11px] font-medium text-navy"
+                >
+                  <Award className="h-3 w-3 text-gold" />
+                  {cred}
                 </span>
               ))}
             </div>
-            <span className="text-[11px] uppercase tracking-[0.2em] text-ivory/60">
-              Scroll to explore ↓
-            </span>
-          </div>
-        </div>
-      </section>
-
-      {/* Bar Admissions & Legal Recognition Strip */}
-      <section className="border-b border-border bg-white/80 py-4">
-        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-4 px-6 lg:px-12">
-          <span className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.22em] text-gold">
-            <Award className="h-3.5 w-3.5" />
-            Admissions &amp; Recognition
-          </span>
-          <div className="flex flex-wrap items-center gap-x-8 gap-y-2">
-            {legalCredentials.map((cred) => (
-              <span
-                key={cred}
-                className="font-display text-sm font-medium tracking-wide text-navy/80 sm:text-base"
-              >
-                {cred}
-              </span>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 2. Zero-Gap 50/50 Split-Screen */}
-      <section className="grid w-full lg:grid-cols-2">
-        <Reveal className="flex flex-col justify-between bg-ivory px-6 py-12 sm:px-12 lg:px-16 lg:py-16">
-          <div>
-            <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-gold">
-              Our Approach
-            </span>
-            <h2 className="mt-3 font-display text-4xl font-normal leading-[1.04] text-navy sm:text-5xl">
-              Rooted in empathy,{" "}
-              <span className="font-display-italic text-slate">
-                driven by precision.
-              </span>
-            </h2>
-            <p className="mt-4 max-w-lg text-sm leading-relaxed text-slate sm:text-base">
-              We combine decades of California family law experience with calm,
-              client-centered technology to protect your family&apos;s peace and
-              long-term stability.
-            </p>
-          </div>
-
-          <div className="mt-10 grid gap-6 border-t border-border pt-8 sm:grid-cols-3">
-            {whyChooseUs.slice(0, 3).map((item) => (
-              <div key={item.title}>
-                <div className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-white text-navy">
-                  <Sparkles className="h-4 w-4 text-gold" />
-                </div>
-                <h3 className="mt-3 font-display text-xl font-medium text-navy">
-                  {item.title}
-                </h3>
-                <p className="mt-1.5 text-xs leading-relaxed text-slate-light">
-                  {item.body}
-                </p>
-              </div>
-            ))}
-          </div>
-
-          <div className="mt-8">
-            <Link
-              href="/about"
-              className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-navy hover:text-gold"
-            >
-              Learn more about our approach
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
-        </Reveal>
-
-        <div className="relative flex min-h-[420px] items-end justify-end overflow-hidden bg-navy p-8 sm:p-12 lg:min-h-[540px] lg:p-16">
-          <Image
-            src={editorialImages.mediation}
-            alt="Architectural mediation courtyard"
-            fill
-            className="object-cover transition-transform duration-1000 hover:scale-105"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-navy/90 via-navy/40 to-navy/20" />
-          <Reveal delay={0.1} className="relative z-10 max-w-sm text-right text-ivory">
-            <h3 className="font-display text-4xl font-normal leading-[1.04] sm:text-5xl">
-              Calm counsel.
-              <br />
-              <span className="font-display-italic text-gold">
-                Decisive results.
-              </span>
-            </h3>
-            <p className="mt-3 text-sm leading-relaxed text-ivory/80">
-              Every agreement crafted with foresight. Every voice heard with
-              respect.
-            </p>
-            <Link
-              href="/consult"
-              className="mt-6 inline-flex h-11 items-center gap-3 rounded-full border border-white/30 bg-navy/60 pl-5 pr-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-ivory backdrop-blur-md transition-colors hover:border-gold hover:bg-gold hover:text-navy"
-            >
-              <span>Schedule Session</span>
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-ivory text-navy">
-                <ArrowRight className="h-3.5 w-3.5" />
-              </span>
-            </Link>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* 3. Full-Width Deep Obsidian-Navy Impact Band with Animated Counters */}
-      <section className="w-full bg-navy text-ivory">
-        <div className="mx-auto grid max-w-[1440px] items-center gap-8 px-6 py-12 lg:grid-cols-12 lg:px-12 lg:py-14">
-          <div className="lg:col-span-4">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-gold">
-              Our Impact
-            </span>
-            <h2 className="mt-2 font-display text-4xl font-normal leading-[1.04]">
-              Real numbers.
-              <br />
-              <span className="font-display-italic text-gold">Real change.</span>
-            </h2>
-            <Link
-              href="/practice-areas"
-              className="mt-4 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-ivory/80 underline-offset-4 hover:text-gold hover:underline"
-            >
-              Explore all practice areas <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
-
-          <div className="grid gap-6 sm:grid-cols-3 lg:col-span-8">
-            {stats.slice(0, 3).map((s) => (
-              <div
-                key={s.label}
-                className="border-l border-ivory/15 pl-6 first:border-l-0 first:pl-0 sm:first:border-l sm:first:pl-6"
-              >
-                <p className="font-display text-4xl font-normal text-ivory sm:text-5xl">
-                  <AnimatedCounter value={s.value} />
-                </p>
-                <p className="mt-1.5 text-xs font-medium text-gold">{s.label}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 4. Dense 4-Column Practice Cards */}
-      <section className="bg-white/60 py-12 lg:py-14">
-        <div className="mx-auto max-w-[1440px] px-6 lg:px-12">
-          <Reveal className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-            <div>
-              <span className="eyebrow-pill">Practice Areas</span>
-              <h2 className="mt-3 font-display text-4xl font-normal text-navy sm:text-5xl">
-                Find the{" "}
-                <span className="font-display-italic text-gold">right</span>{" "}
-                counsel.
-              </h2>
-            </div>
-            <Link
-              href="/practice-areas"
-              className="inline-flex h-10 items-center gap-2 rounded-full border border-border bg-ivory px-5 text-xs font-semibold uppercase tracking-[0.14em] text-navy transition-colors hover:border-gold"
-            >
-              View All 7 Areas <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
           </Reveal>
 
-          <StaggerGrid className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {practiceCards.map((card) => {
-              const Icon = card.icon;
-              return (
-                <StaggerItem key={card.title}>
-                  <Link
-                    href={card.href}
-                    className="group relative flex h-80 flex-col justify-between overflow-hidden rounded-[1.5rem] bg-navy p-5 text-ivory shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl"
-                  >
-                    <Image
-                      src={card.image}
-                      alt={card.title}
-                      fill
-                      className="object-cover transition-transform duration-700 group-hover:scale-105"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-navy/95 via-navy/40 to-navy/25" />
-
-                    <div className="relative z-10 flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-white/15 backdrop-blur-md">
-                      <Icon className="h-4 w-4 text-gold" />
-                    </div>
-
-                    <div className="relative z-10 flex items-end justify-between gap-3">
-                      <div>
-                        <h3 className="font-display text-2xl font-medium leading-tight">
-                          {card.title}
-                        </h3>
-                        <p className="mt-1 text-xs leading-snug text-ivory/75">
-                          {card.desc}
-                        </p>
-                      </div>
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ivory text-navy transition-transform group-hover:scale-105 group-hover:bg-gold">
-                        <ArrowUpRight className="h-4 w-4" />
-                      </span>
-                    </div>
-                  </Link>
-                </StaggerItem>
-              );
-            })}
-          </StaggerGrid>
-
-          <div className="mt-4 grid gap-3 sm:grid-cols-3">
-            {practiceAreas.slice(2, 5).map((pa) => (
+          <div className="divide-y divide-border border-y border-border lg:col-span-7">
+            {practiceAreas.map((pa, idx) => (
               <Link
                 key={pa.slug}
                 href={`/practice-areas/${pa.slug}`}
-                className="flex items-center justify-between rounded-2xl border border-border bg-card px-5 py-3.5 text-sm font-medium text-navy transition-all hover:border-gold hover:shadow-xs"
+                className="group flex items-center justify-between gap-4 py-4 transition-colors hover:bg-white/60 px-2"
               >
-                <span className="font-display text-lg">{pa.name}</span>
-                <ArrowRight className="h-4 w-4 text-gold" />
+                <div className="flex items-baseline gap-5">
+                  <span className="font-mono text-xs text-gold">
+                    {String(idx + 1).padStart(2, "0")}
+                  </span>
+                  <div>
+                    <span className="font-display text-2xl font-medium text-navy transition-colors group-hover:text-gold">
+                      {pa.name}
+                    </span>
+                    <p className="text-xs text-slate-light">{pa.tagline}</p>
+                  </div>
+                </div>
+                <ArrowRight className="h-4 w-4 shrink-0 text-slate-light transition-transform group-hover:translate-x-1.5 group-hover:text-navy" />
               </Link>
             ))}
           </div>
         </div>
       </section>
 
-      {/* 5. Representative Case Outcomes (Authoritative Law Firm Ledger) */}
-      <section className="border-t border-border bg-ivory py-12 lg:py-16">
+      {/* 4. H&W / Juristo-Inspired Partners Portrait Grid */}
+      <section className="border-y border-border bg-white py-14 lg:py-16">
         <div className="mx-auto max-w-[1440px] px-6 lg:px-12">
-          <Reveal className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
-              <span className="eyebrow-pill">Representative Matters</span>
-              <h2 className="mt-3 font-display text-4xl font-normal text-navy sm:text-5xl">
-                Proven{" "}
-                <span className="font-display-italic text-gold">results</span>{" "}
-                across California.
+              <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-gold">
+                Our Partners
+              </span>
+              <h2 className="mt-2 font-display text-4xl font-normal text-navy sm:text-5xl">
+                Seasoned advocates.{" "}
+                <span className="font-display-italic text-slate">
+                  Human-centered
+                </span>{" "}
+                counsel.
               </h2>
             </div>
-            <p className="max-w-sm text-xs leading-relaxed text-slate-light">
-              Illustrative demonstration outcomes. Prior results do not
-              guarantee a similar outcome in future matters.
-            </p>
-          </Reveal>
-
-          <StaggerGrid className="mt-8 grid gap-4 md:grid-cols-2">
-            {representativeOutcomes.map((item, i) => (
-              <StaggerItem key={item.matter}>
-                <div className="flex h-full flex-col justify-between rounded-2xl border border-border bg-card p-6 transition-all hover:border-gold/60 hover:shadow-md">
-                  <div>
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-light">
-                        0{i + 1} · {item.jurisdiction}
-                      </span>
-                      <span className="rounded-full bg-gold/15 px-3 py-1 text-[11px] font-semibold text-[#8a6d2f]">
-                        {item.outcome}
-                      </span>
-                    </div>
-                    <h3 className="mt-3 font-display text-2xl font-medium text-navy">
-                      {item.matter}
-                    </h3>
-                    <p className="mt-2 text-sm leading-relaxed text-slate">
-                      {item.summary}
-                    </p>
-                  </div>
-                </div>
-              </StaggerItem>
-            ))}
-          </StaggerGrid>
-        </div>
-      </section>
-
-      {/* 6. Editorial Counsel Spotlight */}
-      <section className="border-y border-border bg-ivory-dim/65 py-12 lg:py-16">
-        <div className="mx-auto max-w-[1440px] px-6 lg:px-12">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-navy/15 pb-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-slate">
-            <span>Sterling &amp; Associates, Est. 1998</span>
-            <span>[ Our Counsel ]</span>
-            <span>(01) San Francisco</span>
+            <Link
+              href="/attorneys"
+              className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-navy hover:text-gold"
+            >
+              Meet All Attorneys <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
           </div>
 
-          <Reveal className="mt-8 text-center">
-            <h2 className="font-display text-4xl font-normal uppercase tracking-wide text-navy sm:text-6xl">
-              Trusted{" "}
-              <span className="font-display-italic lowercase text-gold">
-                family
-              </span>{" "}
-              Counsel
-            </h2>
-          </Reveal>
-
-          <StaggerGrid className="mt-8 grid gap-5 md:grid-cols-3">
+          <StaggerGrid className="mt-8 grid gap-6 md:grid-cols-3">
             {leadAttorneys.map((attorney) => (
               <StaggerItem key={attorney.id}>
                 <Link
                   href={`/attorneys/${slugify(attorney.name)}`}
-                  className="group block overflow-hidden rounded-[1.5rem] border border-border bg-card transition-all hover:-translate-y-1.5 hover:border-gold/60 hover:shadow-lg"
+                  className="group block overflow-hidden rounded-xl border border-border bg-[#FAF8F4] transition-all duration-300 hover:-translate-y-1 hover:border-gold/60 hover:shadow-xl"
                 >
                   <div className="relative h-80 w-full overflow-hidden bg-ivory-dim">
                     <Image
@@ -473,7 +275,7 @@ export default function HomePage() {
                         {attorney.title}
                       </p>
                     </div>
-                    <span className="flex h-9 w-9 items-center justify-center rounded-full border border-border text-navy transition-colors group-hover:border-gold group-hover:bg-gold">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-white text-navy transition-colors group-hover:bg-navy group-hover:text-gold">
                       <ArrowUpRight className="h-4 w-4" />
                     </span>
                   </div>
@@ -484,23 +286,85 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 7. Legal FAQ Accordion & Bay Area Jurisdictions */}
-      <section className="bg-white/70 py-12 lg:py-16">
-        <div className="mx-auto grid max-w-[1440px] gap-10 px-6 lg:grid-cols-12 lg:px-12">
-          <div className="lg:col-span-4">
-            <span className="eyebrow-pill">Common Questions</span>
-            <h2 className="mt-4 font-display text-4xl font-normal leading-[1.06] text-navy">
-              Clarity before{" "}
-              <span className="font-display-italic text-gold">your</span> first
-              call.
-            </h2>
-            <p className="mt-3 text-sm leading-relaxed text-slate">
-              Direct answers on California family law timelines, support
-              calculations, and what to expect in your initial consultation.
-            </p>
+      {/* 5. H&W Results Band + Representative Outcomes */}
+      <section className="bg-navy py-14 text-ivory lg:py-16">
+        <div className="mx-auto max-w-[1440px] px-6 lg:px-12">
+          <div className="grid items-center gap-8 border-b border-ivory/15 pb-10 lg:grid-cols-12">
+            <div className="lg:col-span-4">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-gold">
+                Results
+              </span>
+              <h2 className="mt-2 font-display text-4xl font-normal">
+                A record of{" "}
+                <span className="font-display-italic text-gold">real</span>{" "}
+                impact.
+              </h2>
+            </div>
+            <div className="grid gap-6 sm:grid-cols-3 lg:col-span-8">
+              {stats.slice(0, 3).map((s) => (
+                <div
+                  key={s.label}
+                  className="border-l border-ivory/15 pl-6 first:border-l-0 first:pl-0 sm:first:border-l sm:first:pl-6"
+                >
+                  <p className="font-display text-4xl font-normal text-ivory sm:text-5xl">
+                    <AnimatedCounter value={s.value} />
+                  </p>
+                  <p className="mt-1.5 text-xs font-medium text-gold">
+                    {s.label}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
 
-            <div className="mt-7 rounded-2xl border border-border bg-ivory/70 p-5">
-              <p className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-gold">
+          <StaggerGrid className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+            {representativeOutcomes.map((item) => (
+              <StaggerItem key={item.matter}>
+                <div className="flex h-full flex-col justify-between rounded-xl border border-ivory/12 bg-white/[0.04] p-5">
+                  <div>
+                    <span className="inline-block rounded-md bg-gold/15 px-2.5 py-1 text-[10.5px] font-semibold text-gold">
+                      {item.outcome}
+                    </span>
+                    <h3 className="mt-3 font-display text-xl font-medium text-ivory">
+                      {item.matter}
+                    </h3>
+                    <p className="mt-2 text-xs leading-relaxed text-ivory/70">
+                      {item.summary}
+                    </p>
+                  </div>
+                  <p className="mt-4 text-[10px] uppercase tracking-[0.16em] text-ivory/45">
+                    {item.jurisdiction}
+                  </p>
+                </div>
+              </StaggerItem>
+            ))}
+          </StaggerGrid>
+        </div>
+      </section>
+
+      {/* 6. H&W Testimonial Split + Interactive FAQ */}
+      <section className="bg-[#FAF8F4] py-14 lg:py-16">
+        <div className="mx-auto grid max-w-[1440px] gap-12 px-6 lg:grid-cols-12 lg:px-12">
+          <div className="lg:col-span-5">
+            <div className="rounded-2xl border border-border bg-white p-8 shadow-xs">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-gold">
+                Client Perspective
+              </span>
+              <blockquote className="mt-4 font-display text-3xl font-normal leading-snug text-navy">
+                &ldquo;{testimonials[0].quote}&rdquo;
+              </blockquote>
+              <div className="mt-6 border-t border-border pt-4">
+                <p className="text-sm font-semibold text-navy">
+                  {testimonials[0].name}
+                </p>
+                <p className="text-xs text-slate-light">
+                  {testimonials[0].caseType}
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-5 rounded-xl border border-border bg-white p-5">
+              <p className="flex items-center gap-2 text-[10.5px] font-semibold uppercase tracking-[0.18em] text-gold">
                 <MapPin className="h-3.5 w-3.5" />
                 Bay Area Courts Served
               </p>
@@ -508,7 +372,7 @@ export default function HomePage() {
                 {jurisdictionsServed.map((county) => (
                   <span
                     key={county}
-                    className="rounded-full border border-border bg-white px-3 py-1 text-[11px] font-medium text-navy"
+                    className="rounded-md border border-border bg-[#FAF8F4] px-2.5 py-1 text-[11px] font-medium text-navy"
                   >
                     {county}
                   </span>
@@ -517,67 +381,66 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="lg:col-span-8">
-            <FaqAccordion />
+          <div className="lg:col-span-7">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-gold">
+              Common Questions
+            </span>
+            <h2 className="mt-2 font-display text-4xl font-normal text-navy">
+              Clarity before your{" "}
+              <span className="font-display-italic text-gold">first</span>{" "}
+              consultation.
+            </h2>
+            <div className="mt-6">
+              <FaqAccordion />
+            </div>
           </div>
         </div>
       </section>
 
-      {/* 8. Zero-Gap 50/50 Quote & Consultation CTA */}
-      <section className="grid w-full lg:grid-cols-2">
-        <Reveal className="flex flex-col justify-center bg-ivory px-6 py-12 sm:px-12 lg:px-16 lg:py-16">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-gold">
-            Begin Your Chapter
-          </span>
-          <h2 className="mt-3 font-display text-4xl font-normal leading-[1.04] text-navy sm:text-5xl">
-            Together,{" "}
-            <span className="font-display-italic text-slate">
-              we can protect
-            </span>
-            <br />
-            your family&apos;s future.
-          </h2>
-          <p className="mt-4 max-w-md text-sm leading-relaxed text-slate">
-            Reserve a confidential 45-minute consultation with our San Francisco
-            team — in person, by video, or by phone.
-          </p>
-          <div className="mt-7 flex flex-wrap gap-3">
-            <Link
-              href="/consult"
-              className="group inline-flex h-12 items-center gap-3 rounded-full bg-navy pl-6 pr-2 text-sm font-semibold text-ivory transition-colors hover:bg-navy-800"
-            >
-              <span>Book Consultation</span>
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gold text-navy transition-transform group-hover:scale-105">
-                <ArrowRight className="h-4 w-4" />
-              </span>
-            </Link>
-            <Link
-              href="/contact"
-              className="inline-flex h-12 items-center rounded-full border border-border bg-white px-6 text-sm font-medium text-navy transition-colors hover:border-gold"
-            >
-              Contact Intake
-            </Link>
+      {/* 7. H&W-Inspired Dark Navy Consultation Banner */}
+      <section className="border-t border-ivory/10 bg-[#0B1726] py-14 text-ivory">
+        <div className="mx-auto grid max-w-[1440px] items-center gap-10 px-6 lg:grid-cols-12 lg:px-12">
+          <div className="relative h-64 overflow-hidden rounded-2xl border border-ivory/15 lg:col-span-5">
+            <Image
+              src={editorialImages.consultation}
+              alt="Private consultation suite"
+              fill
+              className="object-cover"
+            />
+            <div className="absolute inset-0 bg-navy/40" />
           </div>
-        </Reveal>
-
-        <div className="relative flex min-h-[360px] items-center justify-center overflow-hidden bg-navy p-8 text-center text-ivory sm:p-12 lg:p-16">
-          <Image
-            src={editorialImages.consultation}
-            alt="Consultation sanctuary"
-            fill
-            className="object-cover"
-          />
-          <div className="absolute inset-0 bg-navy/65" />
-          <Reveal delay={0.1} className="relative z-10 max-w-md">
-            <p className="font-display text-3xl font-normal leading-snug sm:text-4xl">
-              &ldquo;The calmest path forward begins with a single{" "}
-              <span className="font-display-italic text-gold">honest</span>{" "}
-              conversation.&rdquo;
+          <div className="lg:col-span-7">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-gold">
+              Private Consultation
+            </span>
+            <h2 className="mt-2 font-display text-4xl font-normal sm:text-5xl">
+              Book a{" "}
+              <span className="font-display-italic text-gold">
+                confidential
+              </span>{" "}
+              consultation.
+            </h2>
+            <p className="mt-3 max-w-xl text-sm leading-relaxed text-ivory/75">
+              Select your legal matter, review your preferred attorney&apos;s
+              availability, and confirm your details online — or use our
+              text-only Intake Chat in the corner whenever you&apos;re ready.
             </p>
-            <p className="mt-4 text-xs font-semibold uppercase tracking-[0.2em] text-ivory/75">
-              — Victoria Sterling, Founding Partner
-            </p>
-          </Reveal>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <Link
+                href="/consult"
+                className="group inline-flex h-12 items-center gap-3 rounded-lg bg-gold px-6 text-xs font-semibold uppercase tracking-[0.14em] text-navy transition-colors hover:bg-gold-soft"
+              >
+                <span>Schedule Consultation</span>
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+              </Link>
+              <Link
+                href="/contact"
+                className="inline-flex h-12 items-center rounded-lg border border-ivory/25 px-6 text-xs font-semibold uppercase tracking-[0.14em] text-ivory transition-colors hover:bg-white/10"
+              >
+                Send Direct Inquiry
+              </Link>
+            </div>
+          </div>
         </div>
       </section>
     </SiteShell>
